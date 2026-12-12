@@ -1,11 +1,12 @@
 # Hinweise für Claude
 
-Freusburg als **7. Volk** in einem Fork von fheroes2, grafisch im Stil von Heroes of Might and Magic II.
+Freusburg als **eigenes Volk** neben den sechs Originalvölkern in einem Fork von fheroes2, grafisch im Stil von Heroes of Might and Magic II.
 Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) und `freusburger-fheroes2`
 (Alpha, ersetzte nur den Ritter).
 
 ## Zuerst lesen
 
+- `docs/ARBEITSPLAN.md` – Schritt-für-Schritt-Plan (Phasen A–F), Reihenfolge verbindlich
 - `docs/PORTIERUNGSPLAN.md` – Entscheidungen, Etappen, Stand
 - `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Werte-Entwurf, offene Fragen
 - `docs/STIL_H2.md` – Stilrichtung (Entwurf, bis Gregor die Stilstudie abnimmt)

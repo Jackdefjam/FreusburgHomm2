@@ -1,4 +1,4 @@
-# Freusburg – das 7. Volk für fheroes2
+# Freusburg
 
 Die Freusburg im Kreis Altenkirchen als neues, spielbares Volk für [fheroes2](https://github.com/ihhub/fheroes2),
 die freie Neuauflage von Heroes of Might and Magic II – mit Stadt, Kreaturen, Gebäuden und Helden im Stil von

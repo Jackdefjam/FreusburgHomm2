@@ -1,0 +1,105 @@
+# Arbeitsplan Freusburg für fheroes2
+
+Stand: 12.12.2026 · Grundlage: `docs/PORTIERUNGSPLAN.md`, `docs/STUFEN.md`, `docs/STIL_H2.md`
+
+Die Schritte bauen aufeinander auf und werden der Reihe nach abgearbeitet. Jeder Schritt hat ein prüfbares Ergebnis.
+**★ = Abnahme durch Gregor**, erst danach geht es weiter. Technische Tests (Build, automatische Prüfungen) und
+Spieltests werden getrennt berichtet.
+
+## Die drei Ziele
+
+1. **Neues Repository** – erledigt: `FreusburgHomm2` mit fheroes2 als Engine-Basis
+2. **Alle Einheiten neu interpretiert** im Heroes-2-Stil: 12 Stadtkreaturen, 2 neutrale (Keilerkeuler, Keilerkrieger)
+3. **Burgübersicht, Gebäude und Helden** im Heroes-2-Stil: Stadtbildschirm, alle Gebäude, Abenteuerkarte, Helden
+
+Damit die Grafik eingebaut und im Spiel geprüft werden kann, braucht die Engine zuerst ein spielbares Volk mit
+Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
+
+---
+
+## Phase A · Volk in der Engine (Grundlage für alles Weitere)
+
+| Nr. | Schritt | Ergebnis | Prüfung |
+|---|---|---|---|
+| A1 | Volk `FREU` im Code anlegen, versteckt hinter Schalter | erledigt (Branch `claude/etappe1-volk`) | Build ohne Fehler ✓ |
+| A2 | Kartenformat und Spielstände: Freusburg speichern und laden (eigener Erweiterungsblock am Dateiende) | Karten und Spielstände mit Freusburg | Testkarte speichern, laden, vergleichen |
+| A3 | Alle Stellen „Did you add a new race?“ mit Platzhaltern bedienen (Ritter-Grafik als Platzhalter) | Spiel startet mit Freusburg ohne Absturz | Debug-Spiel: Völkerwahl, Stadt öffnen, Kampf, Speichern |
+| A4 | Schalter umlegen: Freusburg in Völkerwahl und Zufallsvolk | Volk wählbar | Spieltest: neues Spiel auf Zufallskarte |
+| A5 | Testversion Windows x64 als Zip | lauffähiges Paket | ★ Gregor startet es mit seiner `HEROES2.AGG` |
+
+## Phase B · Stadt, Kreaturen, Helden funktional (Platzhaltergrafik)
+
+| Nr. | Schritt | Ergebnis | Prüfung |
+|---|---|---|---|
+| B1 | **Werte festlegen**: Entwurf aus `STUFEN.md` plus Werte für Keilerkeuler/Keilerkrieger | Wertetabelle | ★ Gregor |
+| B2 | 14 Kreaturen im Code: Werte, Fähigkeiten, Kosten, Wachstum | Kreaturen anwerbbar | Anwerben, Aufwerten, Kampf |
+| B3 | Neue Fähigkeiten, die Heroes 2 nicht kennt (Wurzelgriff, Durchdringen, Wächterflammen …) oder Ersatz durch vorhandene | Fähigkeiten im Kampf | Kampftest je Fähigkeit |
+| B4 | **Aufwertung Stufe 1**: Heroes 2 hat für Stufe 1 kein Aufwertungsgebäude, und alle 32 Gebäude-Bits sind belegt. Gebäudemaske erweitern | Goldhauer per Gebäude erhältlich | Bauen, Aufwerten, Speichern/Laden |
+| B5 | Gebäudebaum: Behausungen, Burg, Magiergilde, Taverne (Burglädchen), Markt, Brunnen, Werft, Sonderbauten (Brauerei als Horde-Gebäude, Mühle als Einkommensbau), Kosten, Abhängigkeiten | vollständiger Bauplan | ★ Gregor (Gebäudeliste und Wirkungen) |
+| B6 | Heldenklasse **Steinweiser**: Startwerte, Wahrscheinlichkeiten für Fähigkeiten und Zauber | Klasse im Spiel | Helden anwerben, aufsteigen |
+| B7 | **Helden auswählen**: Heroes 2 hat 9 Helden pro Volk; Auswahl aus den 19 VCMI-Helden, Namen, Texte | Heldenliste | ★ Gregor |
+| B8 | KI: Bauplanung, Anwerben, Kampf mit Freusburg-Kreaturen | KI spielt Freusburg | KI gegen KI auf Zufallskarte |
+| B9 | Karteneditor: Freusburg-Burg, Behausungen, Helden setzen | Editor kann Freusburg | Testkarte bauen |
+| B10 | Neutrale Keiler auf der Karte (Wächter, Wanderhaufen, Zufallsmonster) | Keiler erscheinen | Zufallskarte |
+| B11 | Testversion 0.1 „spielbar mit Platzhaltern“ | Zip | ★ Spieltest Gregor |
+
+## Phase C · Stil festlegen (vor jeder Serienarbeit)
+
+| Nr. | Schritt | Ergebnis | Prüfung |
+|---|---|---|---|
+| C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Messprotokoll (ohne Originalbilder im Repo) | Zahlen nachvollziehbar |
+| C2 | Werkzeuge: Sprite-Bau (Bildfolgen, Ankerpunkte, Schatten), Archiv `freusburg.h2d`, Engine lädt eigene Bilder statt Platzhalter | Kette vom Quellbild bis ins Spiel | Testbild erscheint im Spiel |
+| C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studienblatt | ★ Gregor wählt Variante |
+| C4 | `STIL_H2.md` nach der Abnahme festschreiben | verbindliche Stilrichtung | ★ Gregor |
+
+## Phase D · Kreaturen (Ziel 2)
+
+Reihenfolge nach Stufe. Je Kreatur: Standbild-Studie ★ → animierte Vorschau („passt“-Liste) ★ → vollständige
+Animationen (Stehen, Laufen, Angriff oben/vorn/unten, Treffer, Tod, ggf. Schuss) → Porträt → kleines Symbol →
+Kartenfigur → Einbau → Kampftest.
+
+| Nr. | Kreaturen |
+|---|---|
+| D1 | Grubenkobold → Goldhauer |
+| D2 | Gundolf → Flammenweiser (Schuss-Animation und Feuerball) |
+| D3 | Wurzelhüter → Wappenhüter |
+| D4 | Schließergeist → Wächtergeist |
+| D5 | Keilerkater → Sir Sid (2 Felder) |
+| D6 | Gewölbedrache → Schatzdrache (2 Felder, blaue Wächterflammen) |
+| D7 | Keilerkeuler → Keilerkrieger (neutral) |
+| D8 | Testversion 0.2 „alle Kreaturen“ ★ |
+
+## Phase E · Burgübersicht, Gebäude, Helden (Ziel 3)
+
+| Nr. | Schritt | Ergebnis |
+|---|---|---|
+| E1 | **Stadtbildschirm** 640 × 256: Skizze der Anordnung aller Gebäude am Burgberg über der Sieg ★, dann Hintergrund (Himmel, Berg, Fluss) ★ | Panorama |
+| E2 | **Gebäude** im Stadtbild, je mit Bauzustand und wenigen Animationsbildern: Burg (Zelt → Burg), Türme, Graben, 6 Behausungen + 6 Aufwertungen, Magiergilde 1–5 (Steinweisenturm), Taverne, Diebesgilde, Markt, Statue, Brunnen und Sonderbrunnen, Werft mit Boot, Sondergebäude, Hauptmannsquartier | alle Gebäudebilder, in Gruppen ★ |
+| E3 | Gebäudesymbole für das Baumenü und Ratshallen-Ansicht | Symbole |
+| E4 | Magiergilden-Bild, Burg-Hintergrund der Königreichsübersicht, Volkssymbole in Menüs | Oberflächenbilder ★ |
+| E5 | **Abenteuerkarte**: Burg und Stadt (mit Schatten, auf allen Geländearten), 6 Behausungen, Fahnen | Kartenobjekte ★ |
+| E6 | **Belagerung**: Burgmauern und Türme im Kampf, Hauptmann | Belagerungsbilder ★ |
+| E7 | **Helden**: Kampffigur des Steinweisers, Heldenfigur auf der Karte (8 Richtungen, auch Boot), große und kleine Porträts der 9 Helden | Heldenbilder, Porträts einzeln ★ |
+| E8 | Testversion 0.3 „vollständige Grafik“ ★ |
+
+## Phase F · Feinschliff bis 1.0
+
+| Nr. | Schritt |
+|---|---|
+| F1 | Ausgleich der Werte nach Spieltests, KI-Feinschliff |
+| F2 | Texte: Kreaturen-, Gebäude- und Heldenbeschreibungen Deutsch, dann Englisch |
+| F3 | Abschlussprüfung: Spiel auf allen Kartengrößen, Speichern/Laden, Editor; Windows-Paket |
+| F4 | Version 1.0 ★ |
+| F5 | Nach 1.0: Musik und Kreaturenklänge |
+
+---
+
+## Offene Entscheidungen und wann sie fallen
+
+| Entscheidung | spätestens bei |
+|---|---|
+| Endgültige Werte aller 14 Kreaturen | B1 |
+| Fähigkeiten ohne Heroes-2-Gegenstück: neu programmieren oder ersetzen | B3 |
+| Gebäudeliste, Sondergebäude und ihre Wirkung | B5 |
+| Welche 9 Helden, welche Spezialisierungen (Heroes 2 kennt keine Heldenspezialisierung) | B7 |
+| Stilvariante | C3 |

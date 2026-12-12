@@ -1,4 +1,4 @@
-# Portierungsplan: Freusburg als 7. Volk in fheroes2
+# Portierungsplan: Freusburg in fheroes2
 
 Stand: 12.12.2026 · Engine-Basis: fheroes2 `e591cc1` (07.12.2026), im Ordner `engine/`
 
