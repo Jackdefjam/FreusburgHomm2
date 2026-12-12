@@ -31,7 +31,7 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
-| B1 | **Werte festlegen**: Entwurf aus `STUFEN.md` plus Werte für Keilerkeuler/Keilerkrieger | Vorschlag `docs/WERTE.md` (12.12.2026), an 66 Originalen kalibriert | ★ Gregor (offen) |
+| B1 | **Werte festlegen**: Entwurf aus `STUFEN.md` plus Werte für Keilerkeuler/Keilerkrieger | `docs/WERTE.md`, an 66 Originalen kalibriert | ★ Gregor 12.12.2026 ✓ |
 | B2 | 14 Kreaturen im Code: Werte, Fähigkeiten, Kosten, Wachstum | Kreaturen anwerbbar | Anwerben, Aufwerten, Kampf |
 | B3 | Neue Fähigkeiten, die Heroes 2 nicht kennt (Wurzelgriff, Durchdringen, Wächterflammen …) oder Ersatz durch vorhandene | Fähigkeiten im Kampf | Kampftest je Fähigkeit |
 | B4 | **Aufwertung Stufe 1**: Heroes 2 hat für Stufe 1 kein Aufwertungsgebäude, und alle 32 Gebäude-Bits sind belegt. Gebäudemaske erweitern | Goldhauer per Gebäude erhältlich | Bauen, Aufwerten, Speichern/Laden |
@@ -45,11 +45,15 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 
 ## Phase C · Stil festlegen (vor jeder Serienarbeit)
 
+> **Vorgezogen auf Gregors Wunsch (12.12.2026):** C3 Stilstudie und die Sprite-Tabelle des Grubenkobolds (Teil von D1)
+> entstehen schon jetzt, ohne Originaldaten. Größe, Kamera, Licht und Palette sind deshalb Arbeitswerte; C1 (Messen am
+> Original) folgt, sobald `HEROES2.AGG` lokal vorliegt. Ergebnis: `docs/kreaturen/GRUBENKOBOLD.md`.
+
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
 | C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Messprotokoll (ohne Originalbilder im Repo) | Zahlen nachvollziehbar |
 | C2 | Werkzeuge: Sprite-Bau (Bildfolgen, Ankerpunkte, Schatten), Archiv `freusburg.h2d`, Engine lädt eigene Bilder statt Platzhalter | Kette vom Quellbild bis ins Spiel | Testbild erscheint im Spiel |
-| C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studienblatt | ★ Gregor wählt Variante |
+| C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studie 12.12.2026 (ohne Originale, Maß des Bauern als Rahmen): `docs/kreaturen/GRUBENKOBOLD.md` | ★ Gregor wählt Variante (offen) |
 | C4 | `STIL_H2.md` nach der Abnahme festschreiben | verbindliche Stilrichtung | ★ Gregor |
 
 ## Phase D · Kreaturen (Ziel 2)
@@ -60,7 +64,7 @@ Kartenfigur → Einbau → Kampftest.
 
 | Nr. | Kreaturen |
 |---|---|
-| D1 | Grubenkobold → Goldhauer |
+| D1 | Grubenkobold → Goldhauer · Grubenkobold: Sprite-Tabelle mit 34 Bildern und Animationsabfolge als Studie (12.12.2026), Abnahme offen; Goldhauer folgt |
 | D2 | Gundolf → Flammenweiser (Schuss-Animation und Feuerball) |
 | D3 | Wurzelhüter → Wappenhüter |
 | D4 | Schließergeist → Wächtergeist |

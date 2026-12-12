@@ -31,6 +31,11 @@ Bilder sollen zwischen den Originaleinheiten und -städten von Heroes 2 nicht au
 - Stadtbildschirm: Panorama mit Vorder-, Mittel- und Hintergrund wie die Originalstädte, jedes Gebäude als eigenes
   Bild mit eigener Position, wenige Animationsbilder (Rauch, Wasserrad, Fahnen).
 
+## Umsetzung als Studie (12.12.2026)
+
+Erste Umsetzung am Grubenkobold: `docs/kreaturen/GRUBENKOBOLD.md` (Werkzeug `tools/h2_sprite.py`, Varianten A/B/C).
+Die Punkte oben bleiben Entwurf, bis Gregor die Variante gewählt hat und die Messung am Original (C1) vorliegt.
+
 ## 3 · Arbeitsweise
 
 1. Messen: Größen, Farbbereiche und Bildzahlen an Originalen (nur lokal, Vergleichsbilder nie committen).

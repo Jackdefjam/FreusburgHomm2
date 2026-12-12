@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.7 – 12.12.2026 (Branch claude/etappe1-volk)
+- B1 abgenommen (Gregor 12.12.2026): Werte, Ersatz-Fähigkeiten; die zwei neuen Fähigkeiten kommen in B3
+- Studie Grubenkobold im Heroes-2-Stil (auf Gregors Wunsch vorgezogen): Stilstudie A/B/C, Sprite-Tabelle mit 34 Bildern
+  und Animationsabfolge nach den Animationsarten der Engine, Vorschau, Einzelbilder mit Versatz (`art/kreaturen/grubenkobold/`)
+- Werkzeuge: `tools/h2_sprite.py` (Heroes-2-Darstellung), `tools/build_grubenkobold_h2.py`; Modell und Animationen aus
+  der VCMI-Mod in `tools/modell/`
+
 ## 0.0.6 – 12.12.2026 (Branch claude/etappe1-volk)
 - Arbeitsplan B1 (Vorschlag): Kreaturenwerte in `docs/WERTE.md`, kalibriert mit der Stärkeformel der Engine an allen
   66 Originalkreaturen (`tools/werte_kalibrierung.py`, Daten `data/engine/kreaturen_upstream.csv`)

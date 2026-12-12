@@ -11,6 +11,7 @@ Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) un
 - `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Entscheidungen
 - `docs/WERTE.md` – Kreaturenwerte und Fähigkeiten (kalibriert mit `tools/werte_kalibrierung.py`)
 - `docs/STIL_H2.md` – Stilrichtung (Entwurf, bis Gregor die Stilstudie abnimmt)
+- `docs/kreaturen/` – je Kreatur: Grundlage, Bildliste, Animationsabfolge, Abnahmestand (zuerst `GRUBENKOBOLD.md`)
 
 ## Rahmenbedingungen
 

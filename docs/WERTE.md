@@ -1,6 +1,8 @@
 # Kreaturenwerte (Arbeitsplan B1)
 
-**Status: Vorschlag vom 12.12.2026, Abnahme durch Gregor offen (★).** Ersetzt den Werte-Entwurf in `docs/STUFEN.md`.
+**Status: abgenommen von Gregor am 12.12.2026** („Ja, das passt“): Werte, Ersatz-Fähigkeiten und die zwei neuen
+Fähigkeiten (Goldhauer, Schatzdrache), die in Arbeitsplan B3 programmiert werden. Ersetzt den Werte-Entwurf in
+`docs/STUFEN.md`.
 
 ## Methode
 
@@ -89,9 +91,10 @@ dazu; dort wird sie gegen die Sonderbrunnen der Originalvölker abgeglichen.
 | Keilerkater | 6–11, 40 TP, 450 Gold, Wachstum 3 | 7–12, 45 TP, 500 Gold, Wachstum 2 | lag am unteren Rand; Wachstum aus VCMI (2) |
 | Sir Sid | 600 Gold, Wachstum 3 | 700 Gold, Wachstum 2 | zu billig; Wachstum aus VCMI (2) |
 
-## Zur Abnahme
+## Abnahme (12.12.2026)
 
-1. Werte-Tabelle übernehmen (oder Änderungen)?
-2. Ersatz-Fähigkeiten: Lähmen statt Festhalten, kein Nahkampfabzug statt kein Entfernungsabzug, unbegrenzte statt
-   zusätzlicher Vergeltung; Geisterleib und Sturmangriff entfallen?
-3. Die zwei neuen Fähigkeiten (Goldhauer, Schatzdrache) in B3 programmieren oder weglassen?
+1. Werte-Tabelle: übernommen.
+2. Ersatz-Fähigkeiten (Lähmen statt Festhalten, kein Nahkampfabzug statt kein Entfernungsabzug, unbegrenzte statt
+   zusätzlicher Vergeltung; Geisterleib und Sturmangriff entfallen): übernommen.
+3. Die zwei neuen Fähigkeiten (Goldhauer „übergeht 20 % Verteidigung“, Schatzdrache „blaue Wächterflammen“) werden in
+   B3 programmiert (Gregors „Ja“ so verstanden; bei Bedarf korrigieren).

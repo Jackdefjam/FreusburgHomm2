@@ -1,0 +1,443 @@
+{
+ "_hinweis": "STUDIE 12.12.2026, nicht eingebaut. x/y: Versatz der linken oberen Bildecke zum Fußpunkt der Einheit (Mitte des Feldes am Boden) in px, y nach unten. Laufbilder enthalten den Weg über das Feld (44 px je Zyklus).",
+ "einheit": "Grubenkobold",
+ "zoom": 1.03,
+ "hoehe_standbild_px": 48,
+ "breite_standbild_px": 32,
+ "farben": 59,
+ "bilder": [
+  {
+   "nr": 0,
+   "datei": "bilder/00.png",
+   "gruppe": "leer",
+   "text": "leerer Platzhalter wie im Original",
+   "w": 1,
+   "h": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "nr": 1,
+   "datei": "bilder/01.png",
+   "gruppe": "Stehen",
+   "text": "Standbild",
+   "w": 32,
+   "h": 48,
+   "x": -14,
+   "y": -48
+  },
+  {
+   "nr": 2,
+   "datei": "bilder/02.png",
+   "gruppe": "Schnuppern",
+   "text": "hebt die Schnauze",
+   "w": 32,
+   "h": 48,
+   "x": -14,
+   "y": -48
+  },
+  {
+   "nr": 3,
+   "datei": "bilder/03.png",
+   "gruppe": "Schnuppern",
+   "text": "schnuppert, nickt",
+   "w": 32,
+   "h": 49,
+   "x": -14,
+   "y": -49
+  },
+  {
+   "nr": 4,
+   "datei": "bilder/04.png",
+   "gruppe": "Schnuppern",
+   "text": "schnuppert, hebt",
+   "w": 32,
+   "h": 49,
+   "x": -14,
+   "y": -49
+  },
+  {
+   "nr": 5,
+   "datei": "bilder/05.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 1/8",
+   "w": 34,
+   "h": 47,
+   "x": -15,
+   "y": -46
+  },
+  {
+   "nr": 6,
+   "datei": "bilder/06.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 2/8",
+   "w": 34,
+   "h": 47,
+   "x": -9,
+   "y": -48
+  },
+  {
+   "nr": 7,
+   "datei": "bilder/07.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 3/8",
+   "w": 34,
+   "h": 44,
+   "x": -4,
+   "y": -46
+  },
+  {
+   "nr": 8,
+   "datei": "bilder/08.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 4/8",
+   "w": 34,
+   "h": 46,
+   "x": 1,
+   "y": -48
+  },
+  {
+   "nr": 9,
+   "datei": "bilder/09.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 5/8",
+   "w": 34,
+   "h": 47,
+   "x": 7,
+   "y": -46
+  },
+  {
+   "nr": 10,
+   "datei": "bilder/10.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 6/8",
+   "w": 34,
+   "h": 47,
+   "x": 13,
+   "y": -48
+  },
+  {
+   "nr": 11,
+   "datei": "bilder/11.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 7/8",
+   "w": 34,
+   "h": 44,
+   "x": 18,
+   "y": -46
+  },
+  {
+   "nr": 12,
+   "datei": "bilder/12.png",
+   "gruppe": "Laufen",
+   "text": "Schritt 8/8",
+   "w": 34,
+   "h": 46,
+   "x": 23,
+   "y": -48
+  },
+  {
+   "nr": 13,
+   "datei": "bilder/13.png",
+   "gruppe": "Treffer",
+   "text": "zuckt zurück",
+   "w": 30,
+   "h": 49,
+   "x": -14,
+   "y": -49
+  },
+  {
+   "nr": 14,
+   "datei": "bilder/14.png",
+   "gruppe": "Treffer",
+   "text": "ganz zurück",
+   "w": 30,
+   "h": 50,
+   "x": -16,
+   "y": -50
+  },
+  {
+   "nr": 15,
+   "datei": "bilder/15.png",
+   "gruppe": "Treffer",
+   "text": "fängt sich",
+   "w": 30,
+   "h": 49,
+   "x": -14,
+   "y": -49
+  },
+  {
+   "nr": 16,
+   "datei": "bilder/16.png",
+   "gruppe": "Ausholen",
+   "text": "hebt die Hacke",
+   "w": 39,
+   "h": 46,
+   "x": -8,
+   "y": -46
+  },
+  {
+   "nr": 17,
+   "datei": "bilder/17.png",
+   "gruppe": "Ausholen",
+   "text": "Hacke senkrecht",
+   "w": 27,
+   "h": 52,
+   "x": -9,
+   "y": -52
+  },
+  {
+   "nr": 18,
+   "datei": "bilder/18.png",
+   "gruppe": "Ausholen",
+   "text": "Hacke über dem Kopf",
+   "w": 40,
+   "h": 52,
+   "x": -25,
+   "y": -52
+  },
+  {
+   "nr": 19,
+   "datei": "bilder/19.png",
+   "gruppe": "Hieb oben",
+   "text": "Abwärtsschwung",
+   "w": 29,
+   "h": 53,
+   "x": -8,
+   "y": -53
+  },
+  {
+   "nr": 20,
+   "datei": "bilder/20.png",
+   "gruppe": "Hieb oben",
+   "text": "Treffer oben",
+   "w": 42,
+   "h": 56,
+   "x": -8,
+   "y": -54
+  },
+  {
+   "nr": 21,
+   "datei": "bilder/21.png",
+   "gruppe": "Hieb oben",
+   "text": "Nachschwung",
+   "w": 49,
+   "h": 52,
+   "x": -9,
+   "y": -42
+  },
+  {
+   "nr": 22,
+   "datei": "bilder/22.png",
+   "gruppe": "Hieb vorn",
+   "text": "Abwärtsschwung",
+   "w": 35,
+   "h": 54,
+   "x": -8,
+   "y": -53
+  },
+  {
+   "nr": 23,
+   "datei": "bilder/23.png",
+   "gruppe": "Hieb vorn",
+   "text": "Treffer vorn",
+   "w": 49,
+   "h": 46,
+   "x": -9,
+   "y": -44
+  },
+  {
+   "nr": 24,
+   "datei": "bilder/24.png",
+   "gruppe": "Hieb vorn",
+   "text": "Nachschwung (auch unten)",
+   "w": 49,
+   "h": 51,
+   "x": -9,
+   "y": -39
+  },
+  {
+   "nr": 25,
+   "datei": "bilder/25.png",
+   "gruppe": "Hieb unten",
+   "text": "Abwärtsschwung",
+   "w": 38,
+   "h": 54,
+   "x": -8,
+   "y": -53
+  },
+  {
+   "nr": 26,
+   "datei": "bilder/26.png",
+   "gruppe": "Hieb unten",
+   "text": "Treffer unten",
+   "w": 49,
+   "h": 53,
+   "x": -9,
+   "y": -41
+  },
+  {
+   "nr": 27,
+   "datei": "bilder/27.png",
+   "gruppe": "Zurücknehmen",
+   "text": "nimmt die Hacke zurück",
+   "w": 44,
+   "h": 54,
+   "x": -8,
+   "y": -46
+  },
+  {
+   "nr": 28,
+   "datei": "bilder/28.png",
+   "gruppe": "Zurücknehmen",
+   "text": "fast wieder im Stand",
+   "w": 42,
+   "h": 55,
+   "x": -8,
+   "y": -46
+  },
+  {
+   "nr": 29,
+   "datei": "bilder/29.png",
+   "gruppe": "Tod",
+   "text": "taumelt",
+   "w": 30,
+   "h": 50,
+   "x": -14,
+   "y": -50
+  },
+  {
+   "nr": 30,
+   "datei": "bilder/30.png",
+   "gruppe": "Tod",
+   "text": "Helm fliegt los, Kerze erlischt",
+   "w": 42,
+   "h": 56,
+   "x": -22,
+   "y": -61
+  },
+  {
+   "nr": 31,
+   "datei": "bilder/31.png",
+   "gruppe": "Tod",
+   "text": "kippt",
+   "w": 50,
+   "h": 59,
+   "x": -31,
+   "y": -63
+  },
+  {
+   "nr": 32,
+   "datei": "bilder/32.png",
+   "gruppe": "Tod",
+   "text": "fällt",
+   "w": 57,
+   "h": 65,
+   "x": -38,
+   "y": -60
+  },
+  {
+   "nr": 33,
+   "datei": "bilder/33.png",
+   "gruppe": "Tod",
+   "text": "schlägt auf",
+   "w": 59,
+   "h": 56,
+   "x": -40,
+   "y": -51
+  },
+  {
+   "nr": 34,
+   "datei": "bilder/34.png",
+   "gruppe": "Tod",
+   "text": "liegt, Helm auf der Schnauze",
+   "w": 58,
+   "h": 39,
+   "x": -39,
+   "y": -34
+  }
+ ],
+ "animationen": {
+  "STATIC": [
+   1
+  ],
+  "IDLE1": [
+   2,
+   3,
+   4,
+   3,
+   2
+  ],
+  "MOVE_MAIN": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "MOVE_ONE": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "WINCE_UP": [
+   13,
+   14
+  ],
+  "WINCE_END": [
+   15
+  ],
+  "ATTACK1": [
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "ATTACK1_END": [
+   21,
+   27,
+   28
+  ],
+  "ATTACK2": [
+   16,
+   17,
+   18,
+   22,
+   23
+  ],
+  "ATTACK2_END": [
+   24,
+   27,
+   28
+  ],
+  "ATTACK3": [
+   16,
+   17,
+   18,
+   25,
+   26
+  ],
+  "ATTACK3_END": [
+   24,
+   27,
+   28
+  ],
+  "DEATH": [
+   29,
+   30,
+   31,
+   32,
+   33,
+   34
+  ]
+ }
+}
