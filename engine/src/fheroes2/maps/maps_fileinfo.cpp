@@ -286,7 +286,7 @@ bool Maps::FileInfo::readMP2Map( std::string filePath, const bool isForEditor )
 
     // Initial races.
     for ( const PlayerColor color : colors ) {
-        const uint8_t race = Race::IndexToRace( fs.get() );
+        const uint16_t race = Race::IndexToRace( fs.get() ); // FREUSBURG: 16 Bit
         const int idx = Color::GetIndex( color );
         assert( idx < maxNumOfPlayers );
 
