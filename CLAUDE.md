@@ -1,0 +1,35 @@
+# Hinweise für Claude
+
+Freusburg als **7. Volk** in einem Fork von fheroes2, grafisch im Stil von Heroes of Might and Magic II.
+Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) und `freusburger-fheroes2`
+(Alpha, ersetzte nur den Ritter).
+
+## Zuerst lesen
+
+- `docs/PORTIERUNGSPLAN.md` – Entscheidungen, Etappen, Stand
+- `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Werte-Entwurf, offene Fragen
+- `docs/STIL_H2.md` – Stilrichtung (Entwurf, bis Gregor die Stilstudie abnimmt)
+
+## Rahmenbedingungen
+
+- **Heroes-2-Originaldaten nie ins Repository** (`HEROES2.AGG`, `HEROES2X.AGG`, `KB.PAL`, daraus gewonnene
+  Bilder). Sie liegen nur lokal unter `data/original/` (in `.gitignore`). Vergleichsbilder mit Originalgrafik
+  ebenfalls nie committen.
+- Grafiken sind Eigenarbeit; freie Modelle nur mit CC0 oder CC-BY, Eintrag in `CREDITS.md`.
+  Keine Modelle geschützter Figuren.
+- Privates Projekt, keine Veröffentlichung. Keine realen Personennamen.
+- Keine Motivänderungen ohne Rückfrage; Studien als Studien kennzeichnen; erst Abnahme, dann vollständiger Bau.
+
+## Engine
+
+- `engine/` ist fheroes2 (GPL-2.0) auf dem Stand aus `engine/UPSTREAM_COMMIT`. Der Import-Commit bleibt
+  unverändert; unsere Änderungen sind eigene Commits darüber.
+- Neuer Code möglichst in `engine/src/fheroes2/freusburg/`; in Upstream-Dateien nur kurze Einhängepunkte mit
+  Kommentar `// FREUSBURG`, damit spätere Upstream-Stände nachgezogen werden können.
+- Debug-Build zum Testen: fehlende Volks-Fälle melden sich als `assert( 0 ); // Did you add a new race?`.
+
+## Arbeitsablauf
+
+- Entwicklung auf Branches `claude/...`, Zusammenführen nach `main` durch Gregor.
+- Build: `cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_IMAGE=ON && ninja -C build fheroes2`
+- Versionsnummer in `VERSION` und `CHANGELOG.md` pflegen.

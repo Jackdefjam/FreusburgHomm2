@@ -1,0 +1,84 @@
+# Portierungsplan: Freusburg als 7. Volk in fheroes2
+
+Stand: 12.12.2026 · Engine-Basis: fheroes2 `e591cc1` (07.12.2026), im Ordner `engine/`
+
+## Entscheidungen (Gregor, 12.12.2026)
+
+| Frage | Entscheidung |
+|---|---|
+| Technik | **Echtes 7. Volk** neben den sechs Originalvölkern (kein Ersetzen des Ritters wie in der Alpha `freusburger-fheroes2`) |
+| Stufen | Heroes 2 hat 6 Behausungsstufen. **Drache oben, Ruby raus** (Zuordnung in `docs/STUFEN.md`) |
+| Repository | neu, von Gregor angelegt; Engine als eingefrorener Quellstand im Repo, unsere Änderungen als eigene Commits darüber |
+| Reihenfolge | erst Repository und Engine-Gerüst, danach Grafik |
+
+## Was ein 7. Volk im Code bedeutet (Messung am Upstream-Stand)
+
+fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest im C++-Code:
+
+- `Race` ist eine **8-Bit-Bitmaske** (`kingdom/race.h`): KNGT 0x01 … NECR 0x20, MULT 0x40, RAND 0x80. Alle acht Bits
+  sind belegt. Ein siebtes Volk braucht ein neuntes Bit, also einen breiteren Typ.
+- Das **fh2m-Kartenformat** speichert Volksmasken als `uint8_t` (`maps/map_format_info.h`: `race`, `playerRace`)
+  und sichert das mit `static_assert( Race::MULT == 1 << 6 )` ab. Ein neues Volk heißt: neue Kartenformat-Version
+  mit 16-Bit-Feldern und Umwandlung alter Karten beim Laden.
+- **Spielstände** speichern Volkswerte ebenfalls; der Fork bekommt eigene Spielstand-Versionen. Alte Spielstände
+  bleiben ladbar, Freusburg-Spielstände laufen nicht im Original-fheroes2.
+- **Original-Karten (.mp2)** kennen nur Volksindex 0–5. Freusburg erscheint dort nur über „zufällige Stadt“ und
+  Spielerwahl im Startmenü; eigene Freusburg-Burgen setzt man mit dem fheroes2-Karteneditor (.fh2m).
+- Fundstellen im Upstream-Code:
+
+| Muster | Treffer | Dateien |
+|---|---|---|
+| `Race::WZRD` (Stellvertreter für „jedes Volk einzeln behandelt“) | 106 | 31 |
+| `case Race::` | 373 | 24 |
+| `Race::RAND` | 32 | 15 |
+
+  Die meisten `switch`-Blöcke enden mit `assert( 0 ); // Did you add a new race?`. Ein Debug-Build zeigt deshalb
+  jede vergessene Stelle beim ersten Aufruf. Schwerpunkte: `castle_building_info.cpp` (76 Fälle, Gebäudelage und
+  -bilder), `monster.cpp` (72), `race.cpp` (40), `battle_interface.cpp` (24), `castle.cpp`, `captain.cpp`,
+  `icn.cpp` (je 18).
+- **Kreaturen** sind ein festes `enum MonsterType` (`monster/monster.h`); neue Einheiten kommen vor
+  `MONSTER_COUNT`. Werte und Fähigkeiten stehen in `monster/monster_info.cpp`.
+- **Animationen** der Originalkreaturen kommen aus den `*FRM.BIN`-Dateien der Originaldaten (`agg/bin_info.cpp`).
+  Für Freusburg-Kreaturen liefern wir eigene Animationsdaten (Bildfolgen für Stehen, Laufen, Angriff, Treffer, Tod,
+  Schuss) aus dem Repository.
+- **Grafiken**: Die Engine arbeitet intern mit 8-Bit-Palettenbildern. Sie kann PNG laden (`fheroes2::Load`, mit
+  SDL2_image) und besitzt mit `.h2d` ein eigenes Archivformat für zusätzliche Bilder (`files/data/resurrection.h2d`,
+  Werkzeug `h2dmgr`). Freusburg bekommt ein eigenes Archiv `freusburg.h2d` mit allen Bildern, auf die
+  Heroes-2-Palette gerechnet.
+
+## Etappen
+
+### 0 · Gerüst (diese Sitzung)
+- Repository-Aufbau, Regeln (`CLAUDE.md`), Plan, Stufenzuordnung, Stil-Entwurf
+- Werkzeuge: Palette aus der eigenen `HEROES2.AGG` lokal auslesen, Bilder auf die Palette rechnen
+- Build unter Linux (CI) und Windows x64 (CI, wie in der Alpha)
+
+### 1 · Engine: Volk ohne Inhalt
+- `Race::FREU` als neuntes Bit, Volkstyp auf 16 Bit, Kartenformat- und Spielstand-Version anheben
+- Namen, Startmenü-Auswahl, Zufallsvolk, Volksfarben und -symbole mit Platzhaltern
+- Alle `assert`-Stellen mit Platzhaltern bedienen, bis ein Spiel mit Freusburg startet, ohne abzustürzen
+
+### 2 · Engine: Stadt und Kreaturen funktional
+- 12 Kreaturen (6 Stufen × Grund/Aufwertung) im `MonsterType`, Werte aus `docs/STUFEN.md`
+- Gebäude, Abhängigkeiten, Kosten, Sonderbauten (Brauerei als Horde-Gebäude, Mühle als Einkommensbau)
+- Heldenklasse und Helden, KI-Bauplanung, Karteneditor
+- Ziel: vollständig spielbar mit Platzhaltergrafik
+
+### 3 · Grafik im Heroes-2-Stil (Abnahme jeweils durch Gregor)
+1. Stilstudie: eine Kreatur (Grubenkobold) als A/B/C neben Heroes-2-Einheiten gleicher Stufe
+2. Kreaturen Stufe 1–6, Kampfanimationen, Porträts, Kartenfiguren
+3. Stadtbildschirm (640 × 256) mit allen Gebäuden, Bauzuständen und Gebäudesymbolen
+4. Abenteuerkarte: Burg, Behausungen, Heldenfiguren und Fahnen
+5. Helden-Porträts (groß und klein), Volkssymbole, Oberflächenteile
+
+### 4 · Feinschliff
+- Ausgleich der Werte im Spiel, KI-Verhalten, Übersetzungen (Deutsch zuerst, Englisch)
+- Musik und Klänge nach Version 1.0 (wie bei der VCMI-Mod)
+
+## Risiken
+
+- **Upstream-Aktualisierungen**: Je tiefer der Fork, desto aufwendiger das Nachziehen neuer fheroes2-Stände.
+  Deshalb bleiben Änderungen möglichst in eigenen Dateien (`engine/src/fheroes2/freusburg/`), in fremden Dateien nur
+  kurze Einhängepunkte.
+- **Kartenformat**: fh2m-Karten mit Freusburg laufen nur im Fork.
+- **Kampagnen** bleiben unverändert; Freusburg ist ein Volk für Einzelszenarien und Zufallskarten.

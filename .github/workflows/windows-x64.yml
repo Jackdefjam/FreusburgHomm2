@@ -1,0 +1,40 @@
+name: Windows x64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        shell: cmd
+        run: |
+          cd engine
+          set CI=true
+          script\windows\install_packages.bat
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        shell: cmd
+        run: |
+          cd engine
+          MSBuild.exe fheroes2-vs2019.vcxproj /m /p:Platform=x64 /p:Configuration=Release-SDL2
+      - name: Paket
+        shell: pwsh
+        run: |
+          $out = "engine\build\x64\Release-SDL2"
+          New-Item -ItemType Directory -Force paket | Out-Null
+          Copy-Item "$out\*" paket -Recurse
+          New-Item -ItemType Directory -Force paket\data | Out-Null
+          Set-Content paket\data\HIER-HEROES2.AGG-ABLEGEN.txt "Eigene HEROES2.AGG (und HEROES2X.AGG) hier hineinkopieren."
+          Compress-Archive paket\* Freusburg-fheroes2-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Freusburg-fheroes2-Windows-x64
+          path: Freusburg-fheroes2-Windows-x64.zip
+          if-no-files-found: error

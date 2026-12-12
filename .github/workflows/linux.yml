@@ -1,0 +1,25 @@
+name: Linux (Debug, Asserts an)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libsdl2-dev libsdl2-mixer-dev libsdl2-image-dev zlib1g-dev
+      - name: Build
+        run: |
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_IMAGE=ON
+          ninja -C build fheroes2
+      - name: Werkzeuge prüfen
+        run: python3 -m py_compile tools/*.py

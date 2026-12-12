@@ -1,0 +1,12 @@
+# Heroes-2-Originaldaten und alles daraus Gewonnene: nur lokal
+data/original/
+*.AGG
+*.agg
+KB.PAL
+vergleich/
+
+# Build
+build/
+out/
+__pycache__/
+*.pyc
