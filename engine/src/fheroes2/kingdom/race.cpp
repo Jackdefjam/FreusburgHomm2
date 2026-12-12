@@ -121,8 +121,8 @@ bool Race::isMagicalRace( const int race )
     switch ( race ) {
     case KNGT:
     case BARB:
-    case FREU: // FREUSBURG: vorläufig Macht-Klasse (Burgvogt), Entscheidung offen
         return false;
+    case FREU: // FREUSBURG: Heldenklasse Steinweiser (Magie), Beschluss 12.12.2026
     case SORC:
     case WRLK:
     case WZRD:

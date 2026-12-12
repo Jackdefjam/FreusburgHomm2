@@ -57,7 +57,7 @@ fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest
 
 **Stand 12.12.2026 (Etappe 1a erledigt, Debug-Build ohne Fehler und Warnungen):**
 - `Race::FREU = 0x100` in `kingdom/race.h`, `Race::ALL` schließt Freusburg ein
-- `kingdom/race.cpp`: Name „Freusburg“, Zweizeiler, Index 8, gut, vorläufig Macht-Klasse, Platzhalter-Symbol
+- `kingdom/race.cpp`: Name „Freusburg“, Zweizeiler, Index 8, gut, Magie-Klasse (Steinweiser), Platzhalter-Symbol
   (Ritter), Reihenfolge in der Völkerwahl Nekromant → Freusburg → Zufall
 - Schalter `Freusburg::isRaceSelectable` (`freusburg/freusburg.h`) steht auf `false`: Das Volk ist im Code, aber
   nicht wählbar und nicht im Zufallsvolk. Das Spiel verhält sich bis zum Umlegen wie Upstream.
@@ -77,9 +77,10 @@ fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest
 - Alle `assert`-Stellen mit Platzhaltern bedienen, bis ein Spiel mit Freusburg startet, ohne abzustürzen
 
 ### 2 · Engine: Stadt und Kreaturen funktional
-- 12 Kreaturen (6 Stufen × Grund/Aufwertung) im `MonsterType`, Werte aus `docs/STUFEN.md`
+- 12 Kreaturen (6 Stufen × Grund/Aufwertung) plus 2 neutrale (Keilerkeuler, Keilerkrieger) im `MonsterType`,
+  Werte aus `docs/STUFEN.md`
 - Gebäude, Abhängigkeiten, Kosten, Sonderbauten (Brauerei als Horde-Gebäude, Mühle als Einkommensbau)
-- Heldenklasse und Helden, KI-Bauplanung, Karteneditor
+- Heldenklasse Steinweiser (Magie) und Helden, KI-Bauplanung, Karteneditor
 - Ziel: vollständig spielbar mit Platzhaltergrafik
 
 ### 3 · Grafik im Heroes-2-Stil (Abnahme jeweils durch Gregor)

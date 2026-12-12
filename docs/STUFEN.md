@@ -12,8 +12,10 @@ Beschluss vom 12.12.2026: **Drache oben, Ruby raus.** Grundlage sind die Kreatur
 | 5 | Keilerkater → Sir Sid | 6 | Rittergut | Kavallerie, Einhorn, Magier |
 | 6 | Gewölbedrache → Schatzdrache | 7 | Schatzgewölbe | Paladin, Phönix, Drachen, Titan |
 
-**Fallen heraus:** Ruby/Mecha-Ruby (Beschluss). Offen: Keilerkeuler → Keilerkrieger (VCMI-Stufe 5),
-Magier und Dampfhammer (in VCMI nur über Heldenspezialisierung; Heroes 2 kennt keine Aufwertung durch Helden).
+**Fallen heraus:** Ruby/Mecha-Ruby (Beschluss 12.12.2026), Magier und Dampfhammer (Beschluss 12.12.2026).
+
+**Neutral:** Keilerkeuler → Keilerkrieger (VCMI-Stufe 5) bleiben als neutrale Kreaturen im Spiel, wie Geist,
+Medusa oder Elementare im Original: auf der Karte als Wächter und Wanderhaufen, ohne eigene Behausung in der Stadt.
 
 ## Werte: Entwurf auf Heroes-2-Maßstab
 
@@ -39,10 +41,10 @@ Spieltest angepasst und erst dann in `monster_info.cpp` festgeschrieben.
 „Neu“ heißt: Diese Fähigkeit gibt es in Heroes 2 nicht; sie wird als eigene `MonsterAbilityType` im Fork ergänzt
 oder durch eine vorhandene ersetzt. Das entscheidet Gregor beim Bau der Etappe 2.
 
-## Offene Fragen
+## Entscheidungen vom 12.12.2026
 
-1. Bleibt Keilerkeuler → Keilerkrieger als **neutrale** Kreatur (wie Geist, Medusa, Elementare) im Spiel?
-2. Magier und Dampfhammer: neutral, ganz raus, oder später?
-3. Welche Stufen haben eine Aufwertung? Im Original haben nicht alle Behausungen eine (Ritter 5 von 6,
-   Hexenmeister mit zwei Drachen-Aufwertungen). Der Entwurf oben gibt allen sechs Stufen eine Aufwertung.
-4. Heldenklasse: Heroes 2 kennt **eine** Klasse pro Volk. Burgvogt (Macht) oder Steinweiser (Magie)?
+1. Keilerkeuler → Keilerkrieger bleiben als **neutrale** Kreaturen. Werte folgen im nächsten Entwurf.
+2. Magier und Dampfhammer kommen **nicht** in den Port.
+3. **Alle sechs Stufen** bekommen eine Aufwertung (wie im Werte-Entwurf oben).
+4. Heldenklasse: **Steinweiser** (Magie). Der Burgvogt entfällt als Klasse; ob einzelne Burgvogt-Helden als
+   Steinweiser übernommen werden, wird beim Heldenbau entschieden.
