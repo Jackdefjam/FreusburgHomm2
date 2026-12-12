@@ -812,7 +812,7 @@ bool World::loadResurrectionMap( const std::string & filename )
                         const Kingdom & kingdom = GetKingdom( color );
                         assert( kingdom.GetColor() == color );
 
-                        race = static_cast<uint8_t>( kingdom.GetRace() );
+                        race = static_cast<uint16_t>( kingdom.GetRace() ) /* FREUSBURG: 16 Bit */;
                     }
                 }
 
@@ -864,7 +864,7 @@ bool World::loadResurrectionMap( const std::string & filename )
 
                 // Set race for random hero according to the kingdom's race.
                 if ( heroInfo.race == Race::RAND ) {
-                    heroInfo.race = static_cast<uint8_t>( kingdom.GetRace() );
+                    heroInfo.race = static_cast<uint16_t>( kingdom.GetRace() ) /* FREUSBURG: 16 Bit */;
                 }
 
                 // Check if the kingdom has exceeded the limit on hired heroes
@@ -999,7 +999,7 @@ bool World::loadResurrectionMap( const std::string & filename )
                     const PlayerColor color = PlayerColor::NONE;
 
                     if ( heroInfo.race == Race::RAND ) {
-                        heroInfo.race = static_cast<uint8_t>( Race::Rand() );
+                        heroInfo.race = static_cast<uint16_t>( Race::Rand() ) /* FREUSBURG: 16 Bit */;
                     }
 
                     Heroes * hero = GetHeroForHire( heroInfo.race );

@@ -63,16 +63,17 @@ fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest
   nicht wählbar und nicht im Zufallsvolk. Das Spiel verhält sich bis zum Umlegen wie Upstream.
 - auf 16 Bit verbreitert: `BuildingStats::allowedRaces`, `World::addCastle`, zwei lokale Variablen im Editor
 
-**Noch 8 Bit (Etappe 1b, vor dem Umlegen des Schalters):**
-- Kartenformat: `HeroMetadata::race`, `BaseMapFormat::playerRace` (`maps/map_format_info.h`),
-  `Maps::FileInfo::races` (`maps/maps_fileinfo.h`) samt ihrer Speicher- und Ladefunktionen
-- Umwandlungen auf `uint8_t` in `world/world_loadmap.cpp` (Zeilen 815, 867, 1002) und `heroes/heroes.cpp` (827)
-- Vorschlag: Upstream-Felder unverändert lassen und Freusburg-Werte in einem **eigenen Erweiterungsblock am Ende
-  der .fh2m-Datei** speichern. So bleibt der Fork beim Nachziehen neuer Upstream-Versionen des Kartenformats
-  unabhängig von deren Versionsnummern.
-
-**Danach:**
-- Volkstyp auf 16 Bit, Kartenformat- und Spielstand-Version anheben
+**Stand 12.12.2026 (Arbeitsplan A2 erledigt): Karten und Spielstände speichern Freusburg.**
+- Im Speicher sind alle Volkswerte 16 Bit breit: `HeroMetadata::race`, `BaseMapFormat::playerRace`,
+  `Maps::FileInfo::races` und die Umwandlungen in `world_loadmap.cpp` und `heroes.cpp`.
+- In Dateien entscheidet eine **eigene Kennung** über die Breite (`freusburg/freusburg_format.h`). Upstream-
+  Versionsnummern bleiben unverändert, der Fork kann neue Upstream-Stände ohne Nummernkonflikt übernehmen:
+  - Karten ohne Freusburg: Upstream-Kennung `h2map`, 8 Bit, **byte-gleich mit Upstream** (getestet)
+  - Karten mit Freusburg: Kennung `h2frb`, 16 Bit; das normale fheroes2 lehnt sie sauber ab
+  - Spielstände: immer Kennung `0xF503`, 16 Bit; Upstream-Spielstände (`0xFF03`) bleiben ladbar
+  - Rückgängig-Speicher im Editor: immer 16 Bit
+- Prüfung: `tests/run_format_tests.sh` (auch in der Linux-CI)
+- Die Erkennung „mehrere Völker pro Spieler“ im Editor berücksichtigt Freusburg.
 - Namen, Startmenü-Auswahl, Zufallsvolk, Volksfarben und -symbole mit Platzhaltern
 - Alle `assert`-Stellen mit Platzhaltern bedienen, bis ein Spiel mit Freusburg startet, ohne abzustürzen
 

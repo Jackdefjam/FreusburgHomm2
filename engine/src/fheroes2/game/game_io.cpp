@@ -23,6 +23,8 @@
 
 #include "game_io.h"
 
+#include "freusburg_format.h" // FREUSBURG
+
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -125,6 +127,9 @@ bool Game::Save( const std::string & filePath, const bool autoSave /* = false */
         return false;
     }
 
+    // FREUSBURG: Spielstände des Forks haben eine eigene Kennung und 16-Bit-Volkswerte (freusburg_format.h).
+    const Freusburg::RaceFormatScope raceFormat( true );
+
     // Always use the latest version of the file save format
     SetVersionOfCurrentSaveFile( CURRENT_FORMAT_VERSION );
     const uint16_t saveFileVersion = CURRENT_FORMAT_VERSION;
@@ -132,7 +137,7 @@ bool Game::Save( const std::string & filePath, const bool autoSave /* = false */
     // Header
     const Settings & conf = Settings::Get();
 
-    fileStream << saveFileMagicNumber << std::to_string( saveFileVersion ) << saveFileVersion
+    fileStream << Freusburg::saveFileMagicNumber << std::to_string( saveFileVersion ) << saveFileVersion
                << HeaderSAV( conf.getCurrentMapInfo(), conf.GameType(), world.GetDay(), world.GetWeek(), world.GetMonth() );
     if ( fileStream.fail() ) {
         return false;
@@ -151,7 +156,7 @@ bool Game::Save( const std::string & filePath, const bool autoSave /* = false */
     }
 
     // End-of-data marker
-    dataStream << saveFileMagicNumber;
+    dataStream << Freusburg::saveFileMagicNumber; // FREUSBURG
     if ( dataStream.fail() || !Compression::zipStreamBuf( dataStream, fileStream ) ) {
         return false;
     }
@@ -183,13 +188,16 @@ fheroes2::GameMode Game::Load( const std::string & filePath )
     uint16_t magicNumber = 0;
     fileStream >> magicNumber;
 
-    if ( magicNumber != saveFileMagicNumber ) {
+    // FREUSBURG: Upstream-Spielstände (8 Bit) und Freusburg-Spielstände (16 Bit)
+    if ( magicNumber != saveFileMagicNumber && magicNumber != Freusburg::saveFileMagicNumber ) {
         DEBUG_LOG( DBG_GAME, DBG_WARN, "Invalid file identifier in the file " << filePath )
 
         showGenericErrorMessage();
 
         return fheroes2::GameMode::CANCEL;
     }
+
+    const Freusburg::RaceFormatScope raceFormat( magicNumber == Freusburg::saveFileMagicNumber ); // FREUSBURG
 
     std::string saveFileVersionStr;
     uint16_t saveFileVersion = 0;
@@ -266,7 +274,7 @@ fheroes2::GameMode Game::Load( const std::string & filePath )
 
     uint16_t endOfDataMarker = 0;
     dataStream >> endOfDataMarker;
-    if ( dataStream.fail() || endOfDataMarker != saveFileMagicNumber ) {
+    if ( dataStream.fail() || endOfDataMarker != magicNumber ) { // FREUSBURG: Endmarke entspricht der Kennung am Anfang
         showGenericErrorMessage();
         return fheroes2::GameMode::CANCEL;
     }
@@ -319,10 +327,13 @@ bool Game::LoadSAV2FileInfo( std::string filePath, Maps::FileInfo & fileInfo )
     uint16_t magicNumber = 0;
     fs >> magicNumber;
 
-    if ( magicNumber != saveFileMagicNumber ) {
+    // FREUSBURG: Upstream-Spielstände (8 Bit) und Freusburg-Spielstände (16 Bit)
+    if ( magicNumber != saveFileMagicNumber && magicNumber != Freusburg::saveFileMagicNumber ) {
         DEBUG_LOG( DBG_GAME, DBG_WARN, "Invalid file identifier in the file " << filePath )
         return false;
     }
+
+    const Freusburg::RaceFormatScope raceFormat( magicNumber == Freusburg::saveFileMagicNumber ); // FREUSBURG
 
     std::string saveFileVersionStr;
     uint16_t saveFileVersion = 0;

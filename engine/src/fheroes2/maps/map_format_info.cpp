@@ -35,6 +35,8 @@
 #include "serialize.h"
 #include "zzlib.h"
 
+#include "freusburg_format.h" // FREUSBURG
+
 namespace Maps::Map_Format
 {
     // This structure is deprecated. We are keeping it for backward compatibility.
@@ -108,6 +110,48 @@ namespace
 
     // Change the version when there is a need to expand map format functionality.
     constexpr uint16_t currentSupportedVersion{ 13 };
+
+    // FREUSBURG: Karten mit Freusburg bekommen ein eigenes Magic-Wort und 16-Bit-Volkswerte (freusburg_format.h).
+    bool needsFreusburgFormat( const Maps::Map_Format::BaseMapFormat & map )
+    {
+        for ( const uint16_t race : map.playerRace ) {
+            if ( Freusburg::needsWideRace( race ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool needsFreusburgFormat( const Maps::Map_Format::MapFormat & map )
+    {
+        if ( needsFreusburgFormat( static_cast<const Maps::Map_Format::BaseMapFormat &>( map ) ) ) {
+            return true;
+        }
+        for ( const auto & [id, metadata] : map.heroMetadata ) {
+            if ( Freusburg::needsWideRace( metadata.race ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Liest das Magic-Wort und meldet, ob es das Freusburg-Format ist. false bei unbekanntem Wort.
+    bool readMagicWord( IStreamBase & stream, bool & isFreusburgFormat )
+    {
+        std::array<uint8_t, 6> word{};
+        for ( uint8_t & value : word ) {
+            value = stream.get();
+        }
+        if ( word == magicWord ) {
+            isFreusburgFormat = false;
+            return true;
+        }
+        if ( word == Freusburg::mapMagicWord ) {
+            isFreusburgFormat = true;
+            return true;
+        }
+        return false;
+    }
 
     void convertFromV2ToV3( Maps::Map_Format::MapFormat & map )
     {
@@ -438,8 +482,9 @@ namespace
     bool saveToStream( OStreamBase & stream, const Maps::Map_Format::BaseMapFormat & map )
     {
         stream << currentSupportedVersion << map.isCampaign << map.difficulty << map.availablePlayerColors << map.humanPlayerColors << map.computerPlayerColors
-               << map.alliances << map.playerRace << map.victoryConditionType << map.isVictoryConditionApplicableForAI << map.allowNormalVictory
-               << map.victoryConditionMetadata << map.lossConditionType << map.lossConditionMetadata << map.width << map.mainLanguage << map.name << map.description
+               << map.alliances;
+        Freusburg::writeRaces( stream, map.playerRace ); // FREUSBURG
+        stream << map.victoryConditionType << map.isVictoryConditionApplicableForAI << map.allowNormalVictory << map.victoryConditionMetadata << map.lossConditionType << map.lossConditionMetadata << map.width << map.mainLanguage << map.name << map.description
                << map.creatorNotes << map.translations;
 
         return !stream.fail();
@@ -452,8 +497,9 @@ namespace
             return false;
         }
 
-        stream >> map.isCampaign >> map.difficulty >> map.availablePlayerColors >> map.humanPlayerColors >> map.computerPlayerColors >> map.alliances >> map.playerRace
-            >> map.victoryConditionType >> map.isVictoryConditionApplicableForAI >> map.allowNormalVictory >> map.victoryConditionMetadata >> map.lossConditionType
+        stream >> map.isCampaign >> map.difficulty >> map.availablePlayerColors >> map.humanPlayerColors >> map.computerPlayerColors >> map.alliances;
+        Freusburg::readRaces( stream, map.playerRace ); // FREUSBURG
+        stream >> map.victoryConditionType >> map.isVictoryConditionApplicableForAI >> map.allowNormalVictory >> map.victoryConditionMetadata >> map.lossConditionType
             >> map.lossConditionMetadata >> map.width;
 
         if ( map.width <= 0 ) {
@@ -637,18 +683,22 @@ namespace Maps::Map_Format
 
     OStreamBase & operator<<( OStreamBase & stream, const HeroMetadata & metadata )
     {
-        return stream << metadata.customName << metadata.customPortrait << metadata.armyMonsterType << metadata.armyMonsterCount << metadata.artifact
+        stream << metadata.customName << metadata.customPortrait << metadata.armyMonsterType << metadata.armyMonsterCount << metadata.artifact
                       << metadata.artifactMetadata << metadata.availableSpells << metadata.isOnPatrol << metadata.patrolRadius << metadata.secondarySkill
                       << metadata.secondarySkillLevel << metadata.customLevel << metadata.customExperience << metadata.customAttack << metadata.customDefense
-                      << metadata.customKnowledge << metadata.customSpellPower << metadata.magicPoints << metadata.race;
+                      << metadata.customKnowledge << metadata.customSpellPower << metadata.magicPoints;
+        Freusburg::writeRace( stream, metadata.race ); // FREUSBURG
+        return stream;
     }
 
     IStreamBase & operator>>( IStreamBase & stream, HeroMetadata & metadata )
     {
-        return stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
+        stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
                >> metadata.artifactMetadata >> metadata.availableSpells >> metadata.isOnPatrol >> metadata.patrolRadius >> metadata.secondarySkill
                >> metadata.secondarySkillLevel >> metadata.customLevel >> metadata.customExperience >> metadata.customAttack >> metadata.customDefense
-               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints >> metadata.race;
+               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints;
+        metadata.race = Freusburg::readRace( stream ); // FREUSBURG
+        return stream;
     }
 
     OStreamBase & operator<<( OStreamBase & stream, const SphinxMetadata & metadata )
@@ -785,12 +835,13 @@ namespace Maps::Map_Format
             return false;
         }
 
-        for ( const uint8_t value : magicWord ) {
-            if ( fileStream.get() != value ) {
-                return false;
-            }
+        // FREUSBURG: Upstream- oder Freusburg-Format
+        bool isFreusburgFormat = false;
+        if ( !readMagicWord( fileStream, isFreusburgFormat ) ) {
+            return false;
         }
 
+        const Freusburg::RaceFormatScope raceFormat( isFreusburgFormat );
         return loadFromStream( fileStream, map );
     }
 
@@ -812,12 +863,13 @@ namespace Maps::Map_Format
             return false;
         }
 
-        for ( const uint8_t value : magicWord ) {
-            if ( fileStream.get() != value ) {
-                return false;
-            }
+        // FREUSBURG: Upstream- oder Freusburg-Format
+        bool isFreusburgFormat = false;
+        if ( !readMagicWord( fileStream, isFreusburgFormat ) ) {
+            return false;
         }
 
+        const Freusburg::RaceFormatScope raceFormat( isFreusburgFormat );
         return loadFromStream( fileStream, map );
     }
 
@@ -834,20 +886,26 @@ namespace Maps::Map_Format
             return false;
         }
 
-        for ( const uint8_t value : magicWord ) {
+        // FREUSBURG: Das Upstream-Format bleibt, solange die Karte kein Freusburg enthält.
+        const bool isFreusburgFormat = needsFreusburgFormat( map );
+        for ( const uint8_t value : ( isFreusburgFormat ? Freusburg::mapMagicWord : magicWord ) ) {
             fileStream.put( value );
         }
 
+        const Freusburg::RaceFormatScope raceFormat( isFreusburgFormat );
         return saveToStream( fileStream, map );
     }
 
     bool saveMap( OStreamBase & stream, const MapFormat & map )
     {
+        // FREUSBURG: speicherinterne Ströme (Rückgängig im Editor) immer mit 16 Bit
+        const Freusburg::RaceFormatScope raceFormat( true );
         return saveToStream( stream, map );
     }
 
     bool loadMap( IStreamBase & stream, MapFormat & map )
     {
+        const Freusburg::RaceFormatScope raceFormat( true ); // FREUSBURG
         return loadFromStream( stream, map );
     }
 }

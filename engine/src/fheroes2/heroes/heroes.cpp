@@ -824,7 +824,7 @@ Maps::Map_Format::HeroMetadata Heroes::getHeroMetadata() const
     heroMetadata.magicPoints = ( _spellPoints == UINT32_MAX ) ? static_cast<int16_t>( -1 ) : static_cast<int16_t>( _spellPoints );
 
     // Hero's race.
-    heroMetadata.race = static_cast<uint8_t>( _race );
+    heroMetadata.race = static_cast<uint16_t>( _race ); // FREUSBURG: 16 Bit
 
     return heroMetadata;
 }

@@ -23,6 +23,8 @@
 
 #include "maps_fileinfo.h"
 
+#include "freusburg_format.h" // FREUSBURG
+
 #include <algorithm>
 #include <cassert>
 #include <cstring>
@@ -151,7 +153,7 @@ void Maps::FileInfo::Reset()
     height = 0;
     difficulty = Difficulty::NORMAL;
 
-    static_assert( std::is_same_v<decltype( races ), std::array<uint8_t, maxNumOfPlayers>> );
+    static_assert( std::is_same_v<decltype( races ), std::array<uint16_t, maxNumOfPlayers>> ); // FREUSBURG
     static_assert( std::is_same_v<decltype( unions ), std::array<PlayerColorsSet, maxNumOfPlayers>> );
 
     for ( int i = 0; i < maxNumOfPlayers; ++i ) {
@@ -280,7 +282,7 @@ bool Maps::FileInfo::readMP2Map( std::string filePath, const bool isForEditor )
     // Does the game start with a hero in the first castle?
     startWithHeroInFirstCastle = ( 0 == fs.get() );
 
-    static_assert( std::is_same_v<decltype( races ), std::array<uint8_t, maxNumOfPlayers>> );
+    static_assert( std::is_same_v<decltype( races ), std::array<uint16_t, maxNumOfPlayers>> ); // FREUSBURG
 
     // Initial races.
     for ( const PlayerColor color : colors ) {
@@ -666,11 +668,12 @@ OStreamBase & Maps::operator<<( OStreamBase & stream, const FileInfo & fi )
     // Only the filename part of the path to the map file is saved
     stream << System::GetFileName( fi.filename ) << fi.name << fi.description << fi.width << fi.height << fi.difficulty << static_cast<uint8_t>( maxNumOfPlayers );
 
-    static_assert( std::is_same_v<decltype( fi.races ), std::array<uint8_t, maxNumOfPlayers>> );
+    static_assert( std::is_same_v<decltype( fi.races ), std::array<uint16_t, maxNumOfPlayers>> ); // FREUSBURG
     static_assert( std::is_same_v<decltype( fi.unions ), std::array<PlayerColorsSet, maxNumOfPlayers>> );
 
     for ( size_t i = 0; i < maxNumOfPlayers; ++i ) {
-        stream << fi.races[i] << fi.unions[i];
+        Freusburg::writeRace( stream, fi.races[i] ); // FREUSBURG
+        stream << fi.unions[i];
     }
 
     return stream << fi.kingdomColors << fi.colorsAvailableForHumans << fi.colorsAvailableForComp << fi.colorsOfRandomRaces << fi.victoryConditionType << fi.compAlsoWins
@@ -686,7 +689,7 @@ IStreamBase & Maps::operator>>( IStreamBase & stream, FileInfo & fi )
     // Only the filename part of the path to the map file is loaded
     stream >> fi.filename >> fi.name >> fi.description >> fi.width >> fi.height >> fi.difficulty >> kingdommax;
 
-    static_assert( std::is_same_v<decltype( fi.races ), std::array<uint8_t, maxNumOfPlayers>> );
+    static_assert( std::is_same_v<decltype( fi.races ), std::array<uint16_t, maxNumOfPlayers>> ); // FREUSBURG
     static_assert( std::is_same_v<decltype( fi.unions ), std::array<PlayerColorsSet, maxNumOfPlayers>> );
 
     using RacesItemType = decltype( fi.races )::value_type;
@@ -696,7 +699,8 @@ IStreamBase & Maps::operator>>( IStreamBase & stream, FileInfo & fi )
         RacesItemType racesItem = 0;
         UnionsItemType unionsItem = static_cast<PlayerColorsSet>( PlayerColor::NONE );
 
-        stream >> racesItem >> unionsItem;
+        racesItem = Freusburg::readRace( stream ); // FREUSBURG
+        stream >> unionsItem;
 
         if ( i < maxNumOfPlayers ) {
             fi.races[i] = racesItem;

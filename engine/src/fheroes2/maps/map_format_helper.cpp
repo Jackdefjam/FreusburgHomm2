@@ -1365,8 +1365,8 @@ namespace Maps
         std::array<bool, mainColors> heroColorsPresent{ false };
         // Towns can be neutral so 1 more color for them.
         std::array<bool, mainColors + 1> townColorsPresent{ false };
-        std::array<uint8_t, mainColors> heroRacesPresent{ 0 };
-        std::array<uint8_t, mainColors + 1> townRacesPresent{ 0 };
+        std::array<uint16_t, mainColors> heroRacesPresent{ 0 }; // FREUSBURG: 16 Bit
+        std::array<uint16_t, mainColors + 1> townRacesPresent{ 0 };
 
         const auto & heroObjects = getObjectsByGroup( ObjectGroup::KINGDOM_HEROES );
         const auto & townObjects = getObjectsByGroup( ObjectGroup::KINGDOM_TOWNS );
@@ -1436,8 +1436,8 @@ namespace Maps
             }
             else {
                 size_t raceCount = 0;
-                for ( uint8_t raceIdx = 0; raceIdx < 6; ++raceIdx ) {
-                    if ( ( map.playerRace[i] & ( 1 << raceIdx ) ) != 0 ) {
+                for ( const int race : { Race::KNGT, Race::BARB, Race::SORC, Race::WRLK, Race::WZRD, Race::NECR, Race::FREU } ) { // FREUSBURG
+                    if ( ( map.playerRace[i] & race ) != 0 ) {
                         ++raceCount;
                     }
                 }
