@@ -31,7 +31,7 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
-| B1 | **Werte festlegen**: Entwurf aus `STUFEN.md` plus Werte für Keilerkeuler/Keilerkrieger | Wertetabelle | ★ Gregor |
+| B1 | **Werte festlegen**: Entwurf aus `STUFEN.md` plus Werte für Keilerkeuler/Keilerkrieger | Vorschlag `docs/WERTE.md` (12.12.2026), an 66 Originalen kalibriert | ★ Gregor (offen) |
 | B2 | 14 Kreaturen im Code: Werte, Fähigkeiten, Kosten, Wachstum | Kreaturen anwerbbar | Anwerben, Aufwerten, Kampf |
 | B3 | Neue Fähigkeiten, die Heroes 2 nicht kennt (Wurzelgriff, Durchdringen, Wächterflammen …) oder Ersatz durch vorhandene | Fähigkeiten im Kampf | Kampftest je Fähigkeit |
 | B4 | **Aufwertung Stufe 1**: Heroes 2 hat für Stufe 1 kein Aufwertungsgebäude, und alle 32 Gebäude-Bits sind belegt. Gebäudemaske erweitern | Goldhauer per Gebäude erhältlich | Bauen, Aufwerten, Speichern/Laden |

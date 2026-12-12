@@ -8,7 +8,8 @@ Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) un
 
 - `docs/ARBEITSPLAN.md` – Schritt-für-Schritt-Plan (Phasen A–F), Reihenfolge verbindlich
 - `docs/PORTIERUNGSPLAN.md` – Entscheidungen, Etappen, Stand
-- `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Werte-Entwurf, offene Fragen
+- `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Entscheidungen
+- `docs/WERTE.md` – Kreaturenwerte und Fähigkeiten (kalibriert mit `tools/werte_kalibrierung.py`)
 - `docs/STIL_H2.md` – Stilrichtung (Entwurf, bis Gregor die Stilstudie abnimmt)
 
 ## Rahmenbedingungen

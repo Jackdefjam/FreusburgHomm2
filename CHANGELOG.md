@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.6 – 12.12.2026 (Branch claude/etappe1-volk)
+- Arbeitsplan B1 (Vorschlag): Kreaturenwerte in `docs/WERTE.md`, kalibriert mit der Stärkeformel der Engine an allen
+  66 Originalkreaturen (`tools/werte_kalibrierung.py`, Daten `data/engine/kreaturen_upstream.csv`)
+
 ## 0.0.5 – 12.12.2026 (Branch claude/etappe1-volk) – Phase A abgeschlossen
 - Arbeitsplan A4: Freusburg dauerhaft in der Völkerwahl (zwischen Nekromant und Zufall) und beim Zufallsvolk
 - Testschalter `FREUSBURG_TESTVOLK` und `Freusburg-Test.bat` entfernt; Spieltest Gregor 12.12.2026 bestanden

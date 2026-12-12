@@ -19,6 +19,9 @@ Medusa oder Elementare im Original: auf der Karte als Wächter und Wanderhaufen,
 
 ## Werte: Entwurf auf Heroes-2-Maßstab
 
+> **Überholt:** Der kalibrierte Vorschlag steht in `docs/WERTE.md` (Arbeitsplan B1). Die Tabelle hier bleibt als
+> erster Entwurf stehen.
+
 Heroes 2 rechnet mit kleineren Zahlen als Heroes 3 (Drachen um 200–300 Trefferpunkte, Stufe 1 mit 1–3). Die Werte
 unten sind ein **Entwurf** aus den VCMI-Werten, umgerechnet an den Originaleinheiten gleicher Stufe. Sie werden im
 Spieltest angepasst und erst dann in `monster_info.cpp` festgeschrieben.
