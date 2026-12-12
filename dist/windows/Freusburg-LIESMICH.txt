@@ -4,7 +4,7 @@ Freusburg fuer fheroes2 - Testversion
 1. Heroes-2-Daten einrichten
    Aus deiner Heroes-2-Installation den Ordner DATA (mit HEROES2.AGG, ggf. HEROES2X.AGG)
    und MAPS in diesen Ordner kopieren, so dass es data\HEROES2.AGG gibt.
-   Alternativ: script\homm2\extract_homm2_resources.bat ausfuehren und die Installation angeben.
+   Alternativ: extract_homm2_resources.bat (liegt im Paket) ausfuehren und die Installation angeben.
    Fuer Musik optional den Ordner MUSIC und ANIM mitkopieren.
 
 2. Starten
