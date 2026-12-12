@@ -69,21 +69,21 @@ int main()
     check( MUS::FromRace( Race::FREU ) == MUS::FromRace( Race::KNGT ), "Stadtmusik wie Ritter" );
     check( GameStatic::GetFactionProperties( Race::FREU ) != nullptr, "Volkseigenschaften vorhanden" );
 
-    // Völkerwahl: Freusburg erst nach Freischaltung oder mit FREUSBURG_TESTVOLK=1
-    const char * testVolk = std::getenv( "FREUSBURG_TESTVOLK" );
-    if ( testVolk != nullptr && std::strcmp( testVolk, "1" ) == 0 ) {
-        check( Race::getNextRace( Race::NECR ) == Race::FREU && Race::getNextRace( Race::FREU ) == Race::RAND, "Testschalter: Freusburg in der Völkerwahl" );
-        check( Race::getPreviousRace( Race::RAND ) == Race::FREU, "Testschalter: rückwärts blättern" );
-        bool seen = false;
-        for ( int i = 0; i < 500 && !seen; ++i ) {
-            seen = ( Race::Rand() == Race::FREU );
+    // Völkerwahl (Arbeitsplan A4): Freusburg zwischen Nekromant und Zufall, auch beim Zufallsvolk
+    check( Race::getNextRace( Race::NECR ) == Race::FREU && Race::getNextRace( Race::FREU ) == Race::RAND, "Völkerwahl vorwärts" );
+    check( Race::getPreviousRace( Race::RAND ) == Race::FREU && Race::getPreviousRace( Race::FREU ) == Race::NECR, "Völkerwahl rückwärts" );
+    {
+        int count[7] = {};
+        const int races[7] = { Race::KNGT, Race::BARB, Race::SORC, Race::WRLK, Race::WZRD, Race::NECR, Race::FREU };
+        for ( int i = 0; i < 7000; ++i ) {
+            const int r = Race::Rand();
+            for ( int k = 0; k < 7; ++k ) {
+                count[k] += ( r == races[k] ) ? 1 : 0;
+            }
         }
-        check( seen, "Testschalter: Zufallsvolk kann Freusburg sein" );
-    }
-    else {
-        check( Race::getNextRace( Race::NECR ) == Race::RAND, "Völkerwahl: Freusburg noch versteckt (Schalter aus)" );
-        for ( int i = 0; i < 500; ++i ) {
-            check( Race::Rand() != Race::FREU, "Zufallsvolk ohne Freusburg (Schalter aus)" );
+        // Jedes Volk etwa 1000-mal; grobe Grenzen, damit der Test nicht vom Zufall abhängt.
+        for ( int k = 0; k < 7; ++k ) {
+            check( count[k] > 700 && count[k] < 1300, "Zufallsvolk gleich verteilt, Volk " + std::to_string( k ) + ": " + std::to_string( count[k] ) );
         }
     }
 

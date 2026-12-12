@@ -15,8 +15,4 @@ for SRC in "$ROOT"/tests/test_*.cpp; do
     g++ "$OUT/$NAME.o" $OBJS "$BUILD/src/engine/libengine.a" "$BUILD/src/thirdparty/libsmacker.a" \
         $(sdl2-config --libs) -lSDL2_mixer -lSDL2_image -lz -o "$OUT/$NAME"
     "$OUT/$NAME" "$OUT"
-    if [ "$NAME" = test_freusburg_placeholders ]; then
-        echo "== $NAME mit FREUSBURG_TESTVOLK=1"
-        FREUSBURG_TESTVOLK=1 "$OUT/$NAME" "$OUT"
-    fi
 done

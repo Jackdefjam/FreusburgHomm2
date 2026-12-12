@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.5 – 12.12.2026 (Branch claude/etappe1-volk) – Phase A abgeschlossen
+- Arbeitsplan A4: Freusburg dauerhaft in der Völkerwahl (zwischen Nekromant und Zufall) und beim Zufallsvolk
+- Testschalter `FREUSBURG_TESTVOLK` und `Freusburg-Test.bat` entfernt; Spieltest Gregor 12.12.2026 bestanden
+
 ## 0.0.4 – 12.12.2026 (Branch claude/etappe1-volk)
 - Arbeitsplan A3: Freusburg verhält sich überall wie der Ritter (Platzhalter), 55 Fallunterscheidungen, Gebäudekosten,
   Zufallsvolk, Burg auf der Abenteuerkarte; Helden bis B7 aus anderen Völkern

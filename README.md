@@ -4,7 +4,8 @@ Die Freusburg im Kreis Altenkirchen als neues, spielbares Volk für [fheroes2](h
 die freie Neuauflage von Heroes of Might and Magic II – mit Stadt, Kreaturen, Gebäuden und Helden im Stil von
 Heroes 2. Port der Heroes-3-Mod `freusburg-VCMI`.
 
-**Stand 0.0.1 (12.12.2026):** Gerüst. Noch nicht spielbar. Plan und Etappen in `docs/PORTIERUNGSPLAN.md`.
+**Stand 0.0.5 (12.12.2026):** Freusburg ist wählbar und spielbar, verhält sich aber noch wie der Ritter (Platzhalter).
+Reihenfolge der Arbeit in `docs/ARBEITSPLAN.md`.
 
 ## Aufbau
 

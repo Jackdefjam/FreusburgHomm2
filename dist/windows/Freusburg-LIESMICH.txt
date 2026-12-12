@@ -8,17 +8,14 @@ Freusburg fuer fheroes2 - Testversion
    Fuer Musik optional den Ordner MUSIC und ANIM mitkopieren.
 
 2. Starten
-   - Freusburg-Test.bat   : Freusburg erscheint in der Voelkerwahl und beim Zufallsvolk.
-   - fheroes2.exe         : normales Spiel, Freusburg versteckt.
+   fheroes2.exe starten. Freusburg steht in der Voelkerwahl zwischen Nekromant und Zufall
+   und kann beim Zufallsvolk gezogen werden.
 
-3. Was der Test zeigen soll (Arbeitsplan A3)
+3. Stand
    Freusburg hat noch keine eigene Grafik und keine eigenen Kreaturen. Es verhaelt sich wie der Ritter
-   (Burg, Gebaeude, Kreaturen, Kosten). Helden kommen bis Schritt B7 aus anderen Voelkern.
-   Bitte pruefen und melden:
-   - Neues Spiel (Standard-Szenario), einen Spieler auf Freusburg stellen: Name erscheint richtig?
-   - Spiel startet ohne Absturz? Burg oeffnen, Gebaeude bauen, Kreaturen anwerben.
-   - Ein Kampf, Speichern, Spiel beenden, Spielstand laden.
-   - Zufallsvolk: Spieler auf "Zufall" stellen, mehrmals neu starten.
+   (Burg, Gebaeude, Kreaturen, Kosten). Helden kommen bis Arbeitsplan-Schritt B7 aus anderen Voelkern.
+   Im Karteneditor laesst sich Freusburg noch nicht setzen (Schritt B9).
+
    Bei einem Fehler: Meldung abschreiben oder Bildschirmfoto, und die Datei fheroes2.log
    (falls vorhanden) mitschicken.
 

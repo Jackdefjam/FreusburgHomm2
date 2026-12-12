@@ -37,12 +37,12 @@ jobs:
           BUILD_DIR: build\x64\Release-SDL2
         run: |
           VERSION=$(cat ../VERSION | tr -d '\r\n')
-          cp ../dist/windows/Freusburg-Test.bat ../dist/windows/Freusburg-LIESMICH.txt .
+          cp ../dist/windows/Freusburg-LIESMICH.txt .
           7z.exe a -bb1 -tzip -- "../Freusburg-fheroes2-$VERSION-Windows-x64.zip" \
               .\\"$BUILD_DIR"\\fheroes2.exe \
               .\\"$BUILD_DIR"\\*.dll \
               LICENSE LICENSE-ART \
-              Freusburg-Test.bat Freusburg-LIESMICH.txt \
+              Freusburg-LIESMICH.txt \
               files\\data\\*.h2d \
               files\\lang\\*.mo \
               files\\timidity\\* \

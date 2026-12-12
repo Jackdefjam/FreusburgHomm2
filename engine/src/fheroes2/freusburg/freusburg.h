@@ -11,12 +11,9 @@
 
 namespace Freusburg
 {
-    // Schalter für Arbeitsplan A4: Solange isRaceSelectableByDefault false ist, bleibt das Volk im Code vorhanden,
-    // erscheint aber weder in der Völkerwahl noch beim Zufallsvolk.
-    // Zum Testen vorab: Umgebungsvariable FREUSBURG_TESTVOLK=1 setzen (Startdatei "Freusburg-Test.bat").
-    inline constexpr bool isRaceSelectableByDefault = false;
-
-    bool isRaceSelectable();
+    // Arbeitsplan A4 (12.12.2026, nach Gregors Spieltest): Freusburg steht in der Völkerwahl und kann beim
+    // Zufallsvolk gezogen werden. Zur Fehlersuche auf false setzen: Dann bleibt das Volk im Code, ist aber versteckt.
+    inline constexpr bool isRaceSelectable = true;
 }
 
 #include "race.h"
