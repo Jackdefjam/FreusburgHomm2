@@ -134,6 +134,7 @@ namespace
 
             uint32_t portraitIndex = 0;
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 portraitIndex = 51;
                 break;

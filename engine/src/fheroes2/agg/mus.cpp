@@ -171,6 +171,7 @@ namespace MUS
     int FromRace( const int race )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return KNIGHT_CASTLE;
         case Race::BARB:

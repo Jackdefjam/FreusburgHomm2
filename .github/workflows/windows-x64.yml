@@ -9,32 +9,48 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: engine
     steps:
       - uses: actions/checkout@v4
       - name: Abhängigkeiten
         shell: cmd
         run: |
-          cd engine
           set CI=true
           script\windows\install_packages.bat
+      - name: MSYS2-Werkzeuge für Übersetzungen
+        shell: cmd
+        run: C:\msys64\usr\bin\pacman.exe -S --noconfirm --noprogressbar gettext-devel make
       - uses: microsoft/setup-msbuild@v2
       - name: Build
+        run: MSBuild.exe fheroes2-vs2019.vcxproj //m //p:Platform=x64 //p:Configuration=Release-SDL2
+      - name: Übersetzungen
         shell: cmd
         run: |
-          cd engine
-          MSBuild.exe fheroes2-vs2019.vcxproj /m /p:Platform=x64 /p:Configuration=Release-SDL2
+          set PATH=C:\msys64\usr\bin;%PATH%
+          C:\msys64\usr\bin\make.exe -C files/lang -j 2
       - name: Paket
-        shell: pwsh
+        env:
+          BUILD_DIR: build\x64\Release-SDL2
         run: |
-          $out = "engine\build\x64\Release-SDL2"
-          New-Item -ItemType Directory -Force paket | Out-Null
-          Copy-Item "$out\*" paket -Recurse
-          New-Item -ItemType Directory -Force paket\data | Out-Null
-          Set-Content paket\data\HIER-HEROES2.AGG-ABLEGEN.txt "Eigene HEROES2.AGG (und HEROES2X.AGG) hier hineinkopieren."
-          Compress-Archive paket\* Freusburg-fheroes2-Windows-x64.zip
+          VERSION=$(cat ../VERSION | tr -d '\r\n')
+          cp ../dist/windows/Freusburg-Test.bat ../dist/windows/Freusburg-LIESMICH.txt .
+          7z.exe a -bb1 -tzip -- "../Freusburg-fheroes2-$VERSION-Windows-x64.zip" \
+              .\\"$BUILD_DIR"\\fheroes2.exe \
+              .\\"$BUILD_DIR"\\*.dll \
+              LICENSE LICENSE-ART \
+              Freusburg-Test.bat Freusburg-LIESMICH.txt \
+              files\\data\\*.h2d \
+              files\\lang\\*.mo \
+              files\\timidity\\* \
+              maps\\*.fh2m \
+              .\\script\\homm2\\*.bat \
+              .\\script\\homm2\\*.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Freusburg-fheroes2-Windows-x64
-          path: Freusburg-fheroes2-Windows-x64.zip
+          path: Freusburg-fheroes2-*-Windows-x64.zip
           if-no-files-found: error

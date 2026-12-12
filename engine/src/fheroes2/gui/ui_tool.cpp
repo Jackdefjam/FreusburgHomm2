@@ -858,6 +858,7 @@ namespace fheroes2
         };
 
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             preparePortrait( ICN::CMBTHROK, 4, false );
             break;

@@ -99,6 +99,7 @@ Funds Difficulty::getResourceIncomeBonusForAI( const int difficulty, const Kingd
 
             const int race = castle->GetRace();
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::NECR:
                 // Rare resources are not required to hire maximum-level units in these castles

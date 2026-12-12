@@ -119,6 +119,7 @@ namespace
                 { BUILD_THIEVESGUILD, 10 }, { BUILD_SHIPYARD, 4 } };
 
         switch ( type ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return knightBuildOrder;
         case Race::NECR:

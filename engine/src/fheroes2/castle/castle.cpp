@@ -429,6 +429,7 @@ void Castle::_postLoad()
 {
     // Fix dwelling upgrades dependent from race. (For random race towns.)
     switch ( _race ) {
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
         break;
@@ -1378,6 +1379,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
 
     // draw castle
     switch ( _race ) {
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         index = 0;
         break;
@@ -1430,6 +1432,7 @@ int Castle::GetICNBoat( const int race )
     switch ( race ) {
     case Race::BARB:
         return ICN::TWNBBOAT;
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         return ICN::TWNKBOAT;
     case Race::NECR:

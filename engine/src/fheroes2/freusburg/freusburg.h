@@ -11,8 +11,23 @@
 
 namespace Freusburg
 {
-    // Schalter für Etappe 1 (docs/PORTIERUNGSPLAN.md): Solange false, bleibt das Volk im Code vorhanden,
-    // erscheint aber weder in der Völkerwahl noch beim Zufallsvolk. Erst umlegen, wenn Kartenformat,
-    // Spielstände und alle "Did you add a new race?"-Stellen Freusburg kennen.
-    inline constexpr bool isRaceSelectable = false;
+    // Schalter für Arbeitsplan A4: Solange isRaceSelectableByDefault false ist, bleibt das Volk im Code vorhanden,
+    // erscheint aber weder in der Völkerwahl noch beim Zufallsvolk.
+    // Zum Testen vorab: Umgebungsvariable FREUSBURG_TESTVOLK=1 setzen (Startdatei "Freusburg-Test.bat").
+    inline constexpr bool isRaceSelectableByDefault = false;
+
+    bool isRaceSelectable();
+}
+
+#include "race.h"
+
+namespace Freusburg
+{
+    // Platzhalter bis Arbeitsplan Phase B: Wo Freusburg noch keine eigenen Daten hat (Gebäudekosten, Grafik,
+    // Kreaturen), verhält es sich wie der Ritter. Jede Verwendung ist mit "FREUSBURG: Platzhalter" markiert
+    // und wird ersetzt, sobald die eigenen Daten da sind.
+    inline int placeholderRace( const int race )
+    {
+        return race == Race::FREU ? Race::KNGT : race;
+    }
 }

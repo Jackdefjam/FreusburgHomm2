@@ -387,6 +387,7 @@ namespace
         }
 
         switch ( base->GetRace() ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Battle::KNIGHT;
         case Race::BARB:
@@ -992,6 +993,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
 {
     const bool isCaptain = hero->isCaptain();
     switch ( hero->GetRace() ) {
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
         break;
@@ -1058,6 +1060,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
     const bool isCaptain = _heroBase->isCaptain();
     fheroes2::Point offset;
     switch ( _heroBase->GetRace() ) {
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         offset.x = isCaptain ? 0 : 13;
         offset.y = isCaptain ? 3 : -7;
@@ -2503,6 +2506,7 @@ void Battle::Interface::_redrawBattleGround()
         case Race::BARB:
             castleBackgroundIcnId = ICN::CASTBKGB;
             break;
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             castleBackgroundIcnId = ICN::CASTBKGK;
             break;

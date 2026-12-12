@@ -72,7 +72,7 @@ fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest
   - Karten mit Freusburg: Kennung `h2frb`, 16 Bit; das normale fheroes2 lehnt sie sauber ab
   - Spielstände: immer Kennung `0xF503`, 16 Bit; Upstream-Spielstände (`0xFF03`) bleiben ladbar
   - Rückgängig-Speicher im Editor: immer 16 Bit
-- Prüfung: `tests/run_format_tests.sh` (auch in der Linux-CI)
+- Prüfung: `tests/run_tests.sh` (auch in der Linux-CI)
 - Die Erkennung „mehrere Völker pro Spieler“ im Editor berücksichtigt Freusburg.
 - Namen, Startmenü-Auswahl, Zufallsvolk, Volksfarben und -symbole mit Platzhaltern
 - Alle `assert`-Stellen mit Platzhaltern bedienen, bis ein Spiel mit Freusburg startet, ohne abzustürzen

@@ -205,6 +205,7 @@ int32_t GameStatic::getObjectMoraleEffect( const MP2::MapObjectType objectType )
 const Skill::FactionProperties * GameStatic::GetFactionProperties( const int race )
 {
     switch ( race ) {
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         return &factionProperties[0];
     case Race::BARB:

@@ -159,6 +159,7 @@ namespace
     int AISelectSkillFromArena( const Heroes & hero )
     {
         switch ( hero.GetRace() ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             if ( hero.GetDefense() < 5 ) {
                 return Skill::Primary::DEFENSE;

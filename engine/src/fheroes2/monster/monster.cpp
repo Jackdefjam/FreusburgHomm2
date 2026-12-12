@@ -340,6 +340,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     switch ( dwelling ) {
     case DWELLING_MONSTER1:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( PEASANT );
         case Race::BARB:
@@ -359,6 +360,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_MONSTER2:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( ARCHER );
         case Race::BARB:
@@ -378,6 +380,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE2:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( RANGER );
         case Race::BARB:
@@ -397,6 +400,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_MONSTER3:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( PIKEMAN );
         case Race::BARB:
@@ -416,6 +420,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE3:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( VETERAN_PIKEMAN );
         case Race::BARB:
@@ -435,6 +440,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_MONSTER4:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( SWORDSMAN );
         case Race::BARB:
@@ -454,6 +460,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE4:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( MASTER_SWORDSMAN );
         case Race::BARB:
@@ -473,6 +480,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_MONSTER5:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( CAVALRY );
         case Race::BARB:
@@ -492,6 +500,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE5:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( CHAMPION );
         case Race::BARB:
@@ -511,6 +520,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_MONSTER6:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( PALADIN );
         case Race::BARB:
@@ -530,6 +540,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE6:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( CRUSADER );
         case Race::BARB:
@@ -549,6 +560,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
     case DWELLING_UPGRADE7:
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Monster( CRUSADER );
         case Race::BARB:

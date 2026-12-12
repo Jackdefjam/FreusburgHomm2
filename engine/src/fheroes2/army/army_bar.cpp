@@ -451,6 +451,7 @@ bool ArmyBar::ActionBarLeftMouseSingleClick( ArmyTroop & troop )
 
             if ( _army->GetCommander() )
                 switch ( _army->GetCommander()->GetRace() ) {
+                case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
                 case Race::KNGT:
                     cur = Monster::PEASANT;
                     break;

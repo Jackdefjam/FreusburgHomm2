@@ -127,6 +127,7 @@
     <ClCompile Include="src\fheroes2\editor\editor_sphinx_window.cpp" />
     <ClCompile Include="src\fheroes2\editor\editor_ui_helper.cpp" />
     <ClCompile Include="src\fheroes2\editor\history_manager.cpp" />
+    <ClCompile Include="src\fheroes2\freusburg\freusburg.cpp" />
     <ClCompile Include="src\fheroes2\freusburg\freusburg_format.cpp" />
     <ClCompile Include="src\fheroes2\game\difficulty.cpp" />
     <ClCompile Include="src\fheroes2\game\fheroes2.cpp" />

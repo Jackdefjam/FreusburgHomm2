@@ -31,6 +31,7 @@ namespace fheroes2
     void renderMonsterFrame( const Monster & monster, Image & output, const Point & offset )
     {
         switch ( monster.GetRace() ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             Blit( Assets::getImage( ICN::STRIP, 4 ), output, offset.x, offset.y );
             break;

@@ -811,6 +811,7 @@ namespace fheroes2
         }
 
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
@@ -881,6 +882,7 @@ namespace fheroes2
         }
 
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return getKnightBuildingName( buildingId );
         case Race::BARB:
@@ -953,6 +955,7 @@ namespace fheroes2
         }
 
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return getKnightBuildingDescription( buildingId );
         case Race::BARB:
@@ -1107,6 +1110,7 @@ namespace fheroes2
 
         case DWELLING_MONSTER2:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::BARB:
             case Race::WZRD:
@@ -1127,6 +1131,7 @@ namespace fheroes2
 
         case DWELLING_MONSTER3:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_WELL;
@@ -1147,6 +1152,7 @@ namespace fheroes2
 
         case DWELLING_MONSTER4:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_TAVERN;
@@ -1178,6 +1184,7 @@ namespace fheroes2
 
         case DWELLING_MONSTER5:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
@@ -1210,6 +1217,7 @@ namespace fheroes2
 
         case DWELLING_MONSTER6:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1235,6 +1243,7 @@ namespace fheroes2
 
         case DWELLING_UPGRADE2:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
@@ -1258,6 +1267,7 @@ namespace fheroes2
 
         case DWELLING_UPGRADE3:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1285,6 +1295,7 @@ namespace fheroes2
 
         case DWELLING_UPGRADE4:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
@@ -1305,6 +1316,7 @@ namespace fheroes2
 
         case DWELLING_UPGRADE5:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER5;
@@ -1327,6 +1339,7 @@ namespace fheroes2
 
         case DWELLING_UPGRADE6:
             switch ( race ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
             case Race::WRLK:
             case Race::WZRD:
@@ -1443,6 +1456,7 @@ namespace fheroes2
         priorities.reserve( 32 );
 
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             priorities.emplace_back( BUILD_TENT );
             priorities.emplace_back( BUILD_WEL2 );

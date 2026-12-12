@@ -43,6 +43,7 @@ namespace fheroes2
     {
         int guildIcn = ICN::UNKNOWN;
         switch ( raceType ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             guildIcn = ICN::MAGEGLDK;
             break;

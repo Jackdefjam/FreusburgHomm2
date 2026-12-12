@@ -358,6 +358,7 @@ namespace
         else {
             const int raceId = hero.GetRace();
             switch ( raceId ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 icnId = ICN::KNGT32;
                 break;

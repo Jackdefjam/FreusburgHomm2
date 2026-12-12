@@ -170,6 +170,7 @@ namespace fheroes2
     uint32_t getCastleIcnIndex( const int race, const bool isCastle )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return isCastle ? 9 : 15;
         case Race::BARB:

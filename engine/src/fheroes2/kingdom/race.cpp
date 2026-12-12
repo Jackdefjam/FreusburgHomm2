@@ -96,7 +96,7 @@ const char * Race::DoubleLinedString( int race )
 int Race::Rand()
 {
     // FREUSBURG: 7 Völker, sobald das Volk freigeschaltet ist
-    switch ( Rand::Get( 1, Freusburg::isRaceSelectable ? 7 : 6 ) ) {
+    switch ( Rand::Get( 1, Freusburg::isRaceSelectable() ? 7 : 6 ) ) {
     case 1:
         return Race::KNGT;
     case 2:
@@ -107,8 +107,8 @@ int Race::Rand()
         return Race::WRLK;
     case 5:
         return Race::WZRD;
-    case 6:
-        return Race::FREU; // FREUSBURG
+    case 7:
+        return Race::FREU; // FREUSBURG: nur erreichbar, wenn das Volk wählbar ist (Würfel 1-7)
     default:
         break;
     }
@@ -230,7 +230,7 @@ int Race::getNextRace( const int race )
     case Race::WZRD:
         return Race::NECR;
     case Race::NECR:
-        return Freusburg::isRaceSelectable ? Race::FREU : Race::RAND; // FREUSBURG
+        return Freusburg::isRaceSelectable() ? Race::FREU : Race::RAND; // FREUSBURG
     case Race::FREU:
         return Race::RAND;
     case Race::RAND:
@@ -261,7 +261,7 @@ int Race::getPreviousRace( const int race )
     case Race::NECR:
         return Race::WZRD;
     case Race::RAND:
-        return Freusburg::isRaceSelectable ? Race::FREU : Race::NECR; // FREUSBURG
+        return Freusburg::isRaceSelectable() ? Race::FREU : Race::NECR; // FREUSBURG
     default:
         // Did you add a new race? Add the logic above
         assert( 0 );

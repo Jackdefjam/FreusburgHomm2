@@ -45,6 +45,8 @@
 #include "payment.h"
 #include "profit.h"
 #include "race.h"
+
+#include "freusburg.h" // FREUSBURG
 #include "resource.h"
 #include "screen.h"
 #include "settings.h"
@@ -61,6 +63,7 @@ namespace
     fheroes2::Point GetFlagOffset( int race )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return { 36, 10 };
         case Race::BARB:
@@ -203,7 +206,7 @@ namespace
 Funds BuildingInfo::GetCost( const uint32_t buildingType, const int race )
 {
     for ( const auto & info : buildingStats ) {
-        if ( buildingType == info.type && ( ( info.allowedRaces & race ) != 0 ) ) {
+        if ( buildingType == info.type && ( ( info.allowedRaces & Freusburg::placeholderRace( race ) ) != 0 ) ) { // FREUSBURG: Platzhalter (Ritter-Kosten)
             return Funds{ info.cost };
         }
     }

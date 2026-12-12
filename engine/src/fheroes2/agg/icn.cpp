@@ -886,6 +886,7 @@ int ICN::getCaptainIcnId( const int race )
     switch ( race ) {
     case Race::BARB:
         return CSTLCAPB;
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         return CSTLCAPK;
     case Race::NECR:
@@ -908,6 +909,7 @@ int ICN::getBuildingIcnId( const int race )
     switch ( race ) {
     case Race::BARB:
         return CSTLBARB;
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         return CSTLKNGT;
     case Race::NECR:
@@ -930,6 +932,7 @@ int ICN::getCastleIcnId( const int race )
     switch ( race ) {
     case Race::BARB:
         return CASTLEB;
+    case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
     case Race::KNGT:
         return CASTLEK;
     case Race::NECR:

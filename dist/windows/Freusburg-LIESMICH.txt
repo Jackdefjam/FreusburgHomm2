@@ -1,0 +1,25 @@
+Freusburg fuer fheroes2 - Testversion
+=====================================
+
+1. Heroes-2-Daten einrichten
+   Aus deiner Heroes-2-Installation den Ordner DATA (mit HEROES2.AGG, ggf. HEROES2X.AGG)
+   und MAPS in diesen Ordner kopieren, so dass es data\HEROES2.AGG gibt.
+   Alternativ: script\homm2\extract_homm2_resources.bat ausfuehren und die Installation angeben.
+   Fuer Musik optional den Ordner MUSIC und ANIM mitkopieren.
+
+2. Starten
+   - Freusburg-Test.bat   : Freusburg erscheint in der Voelkerwahl und beim Zufallsvolk.
+   - fheroes2.exe         : normales Spiel, Freusburg versteckt.
+
+3. Was der Test zeigen soll (Arbeitsplan A3)
+   Freusburg hat noch keine eigene Grafik und keine eigenen Kreaturen. Es verhaelt sich wie der Ritter
+   (Burg, Gebaeude, Kreaturen, Kosten). Helden kommen bis Schritt B7 aus anderen Voelkern.
+   Bitte pruefen und melden:
+   - Neues Spiel (Standard-Szenario), einen Spieler auf Freusburg stellen: Name erscheint richtig?
+   - Spiel startet ohne Absturz? Burg oeffnen, Gebaeude bauen, Kreaturen anwerben.
+   - Ein Kampf, Speichern, Spiel beenden, Spielstand laden.
+   - Zufallsvolk: Spieler auf "Zufall" stellen, mehrmals neu starten.
+   Bei einem Fehler: Meldung abschreiben oder Bildschirmfoto, und die Datei fheroes2.log
+   (falls vorhanden) mitschicken.
+
+Originaldaten von Heroes 2 sind nicht enthalten und werden nie mitgeliefert.

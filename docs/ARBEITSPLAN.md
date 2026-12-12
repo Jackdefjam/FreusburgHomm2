@@ -22,10 +22,10 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
 | A1 | Volk `FREU` im Code anlegen, versteckt hinter Schalter | erledigt (Branch `claude/etappe1-volk`) | Build ohne Fehler ✓ |
-| A2 | Kartenformat und Spielstände: Freusburg speichern und laden (eigene Dateikennung, 16-Bit-Volkswerte) | erledigt 12.12.2026 | `tests/run_format_tests.sh`: 21 Prüfungen ✓, Karte ohne Freusburg byte-gleich mit Upstream ✓; Laden eines echten Spielstands folgt in A3 |
-| A3 | Alle Stellen „Did you add a new race?“ mit Platzhaltern bedienen (Ritter-Grafik als Platzhalter) | Spiel startet mit Freusburg ohne Absturz | Debug-Spiel: Völkerwahl, Stadt öffnen, Kampf, Speichern |
+| A2 | Kartenformat und Spielstände: Freusburg speichern und laden (eigene Dateikennung, 16-Bit-Volkswerte) | erledigt 12.12.2026 | `tests/run_tests.sh`: 21 Prüfungen ✓, Karte ohne Freusburg byte-gleich mit Upstream ✓; Laden eines echten Spielstands folgt in A3 |
+| A3 | Alle Stellen „Did you add a new race?“ mit Platzhaltern bedienen (Ritter-Grafik als Platzhalter) | Code erledigt 12.12.2026: 55 Fallunterscheidungen, Kostentabelle, Zufallsvolk, Karten-Burg; Testschalter `FREUSBURG_TESTVOLK=1` | `tools/audit_races.py` ✓, `tests/test_freusburg_placeholders.cpp` ✓ (30 Gebäude, 11 Behausungen wie Ritter); **Spieltest offen** → mit A5 bei Gregor |
 | A4 | Schalter umlegen: Freusburg in Völkerwahl und Zufallsvolk | Volk wählbar | Spieltest: neues Spiel auf Zufallskarte |
-| A5 | Testversion Windows x64 als Zip | lauffähiges Paket | ★ Gregor startet es mit seiner `HEROES2.AGG` |
+| A5 | Testversion Windows x64 als Zip mit `Freusburg-Test.bat` und `Freusburg-LIESMICH.txt` (Testliste) | Paket aus Workflow „Windows x64“ | ★ Gregor startet es mit seiner `HEROES2.AGG` und arbeitet die Testliste ab |
 
 ## Phase B · Stadt, Kreaturen, Helden funktional (Platzhaltergrafik)
 

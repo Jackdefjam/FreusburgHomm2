@@ -23,6 +23,8 @@
 
 #include "players.h"
 
+#include "freusburg.h" // FREUSBURG
+
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -475,6 +477,9 @@ void Players::SetPlayerInGame( const PlayerColor color, bool isPlay )
 void Players::SetStartGame()
 {
     std::vector<int> races = { Race::KNGT, Race::BARB, Race::SORC, Race::WRLK, Race::WZRD, Race::NECR };
+    if ( Freusburg::isRaceSelectable() ) { // FREUSBURG: Zufallsvolk kann Freusburg sein
+        races.push_back( Race::FREU );
+    }
 
     for_each( begin(), end(), []( Player * player ) { player->SetPlay( true ); } );
     for_each( begin(), end(), []( Player * player ) { resetFocus( player ); } );

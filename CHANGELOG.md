@@ -1,9 +1,17 @@
 # Changelog
 
+## 0.0.4 – 12.12.2026 (Branch claude/etappe1-volk)
+- Arbeitsplan A3: Freusburg verhält sich überall wie der Ritter (Platzhalter), 55 Fallunterscheidungen, Gebäudekosten,
+  Zufallsvolk, Burg auf der Abenteuerkarte; Helden bis B7 aus anderen Völkern
+- Testschalter `FREUSBURG_TESTVOLK=1` (Startdatei `Freusburg-Test.bat`): Freusburg in der Völkerwahl, ohne den Standard zu ändern
+- Fehler behoben: Das Zufallsvolk konnte schon bei ausgeschaltetem Schalter Freusburg ziehen (seit 0.0.2)
+- Prüfskript `tools/audit_races.py` und Platzhalter-Test, beide in der Linux-CI
+- Windows-Paket mit Startdatei und Testliste (`dist/windows/`)
+
 ## 0.0.3 – 12.12.2026 (Branch claude/etappe1-volk)
 - Arbeitsplan A2: Karten (.fh2m) und Spielstände speichern Freusburg; eigene Dateikennungen, 16-Bit-Volkswerte
 - Karten ohne Freusburg bleiben byte-gleich mit Upstream; Upstream-Spielstände bleiben ladbar
-- Formattests `tests/run_format_tests.sh`, in der Linux-CI
+- Formattests `tests/run_tests.sh`, in der Linux-CI
 
 ## 0.0.2 – 12.12.2026 (Branch claude/etappe1-volk)
 - Engine: Volk `Race::FREU` (Bit 8) mit Namen, Index, Reihenfolge; noch nicht wählbar (Schalter `Freusburg::isRaceSelectable`)

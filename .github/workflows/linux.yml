@@ -21,7 +21,9 @@ jobs:
         run: |
           cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_IMAGE=ON
           ninja -C build fheroes2
-      - name: Formattests (Karten, Spielstände)
-        run: tests/run_format_tests.sh build
+      - name: Tests (Formate, Platzhalter)
+        run: tests/run_tests.sh build
+      - name: Alle Volks-Fallunterscheidungen kennen Freusburg
+        run: python3 tools/audit_races.py
       - name: Werkzeuge prüfen
         run: python3 -m py_compile tools/*.py

@@ -44,6 +44,7 @@ namespace
     int getTownIcnId( const int race )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return ICN::TOWNBKG0;
         case Race::BARB:
@@ -364,6 +365,7 @@ namespace
             const uint32_t bayExtraIndex = 1 + animationIndex % 5;
 
             switch ( castleRace ) {
+            case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
             case Race::KNGT:
                 bayIcnId = ICN::TWNKEXT0;
                 break;

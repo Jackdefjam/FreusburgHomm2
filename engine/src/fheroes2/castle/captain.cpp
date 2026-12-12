@@ -44,6 +44,7 @@ namespace
     int GetPortraitIcnId( int race )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return ICN::PORT0090;
         case Race::BARB:
@@ -64,6 +65,7 @@ namespace
     fheroes2::Point GetFlagOffset( int race )
     {
         switch ( race ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return { 43, 9 };
         case Race::BARB:
@@ -215,6 +217,7 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
     }
     case PORT_SMALL:
         switch ( GetRace() ) {
+        case Race::FREU: // FREUSBURG: Platzhalter (wie Ritter)
         case Race::KNGT:
             return Assets::getImage( ICN::MINICAPT, 0 );
         case Race::BARB:
