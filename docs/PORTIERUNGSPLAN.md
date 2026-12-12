@@ -54,7 +54,25 @@ fheroes2 hat keine Mod-Schnittstelle für Völker. Die sechs Völker stehen fest
 - Build unter Linux (CI) und Windows x64 (CI, wie in der Alpha)
 
 ### 1 · Engine: Volk ohne Inhalt
-- `Race::FREU` als neuntes Bit, Volkstyp auf 16 Bit, Kartenformat- und Spielstand-Version anheben
+
+**Stand 12.12.2026 (Etappe 1a erledigt, Debug-Build ohne Fehler und Warnungen):**
+- `Race::FREU = 0x100` in `kingdom/race.h`, `Race::ALL` schließt Freusburg ein
+- `kingdom/race.cpp`: Name „Freusburg“, Zweizeiler, Index 8, gut, vorläufig Macht-Klasse, Platzhalter-Symbol
+  (Ritter), Reihenfolge in der Völkerwahl Nekromant → Freusburg → Zufall
+- Schalter `Freusburg::isRaceSelectable` (`freusburg/freusburg.h`) steht auf `false`: Das Volk ist im Code, aber
+  nicht wählbar und nicht im Zufallsvolk. Das Spiel verhält sich bis zum Umlegen wie Upstream.
+- auf 16 Bit verbreitert: `BuildingStats::allowedRaces`, `World::addCastle`, zwei lokale Variablen im Editor
+
+**Noch 8 Bit (Etappe 1b, vor dem Umlegen des Schalters):**
+- Kartenformat: `HeroMetadata::race`, `BaseMapFormat::playerRace` (`maps/map_format_info.h`),
+  `Maps::FileInfo::races` (`maps/maps_fileinfo.h`) samt ihrer Speicher- und Ladefunktionen
+- Umwandlungen auf `uint8_t` in `world/world_loadmap.cpp` (Zeilen 815, 867, 1002) und `heroes/heroes.cpp` (827)
+- Vorschlag: Upstream-Felder unverändert lassen und Freusburg-Werte in einem **eigenen Erweiterungsblock am Ende
+  der .fh2m-Datei** speichern. So bleibt der Fork beim Nachziehen neuer Upstream-Versionen des Kartenformats
+  unabhängig von deren Versionsnummern.
+
+**Danach:**
+- Volkstyp auf 16 Bit, Kartenformat- und Spielstand-Version anheben
 - Namen, Startmenü-Auswahl, Zufallsvolk, Volksfarben und -symbole mit Platzhaltern
 - Alle `assert`-Stellen mit Platzhaltern bedienen, bis ein Spiel mit Freusburg startet, ohne abzustürzen
 

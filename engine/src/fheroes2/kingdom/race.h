@@ -38,14 +38,16 @@ namespace Race
         NECR = 0x20,
         MULT = 0x40,
         RAND = 0x80,
-        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR
+        // FREUSBURG: siebtes Volk. Alle 8 Bits waren belegt, daher Bit 8. Volkswerte brauchen ab hier 16 Bit.
+        FREU = 0x100,
+        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | FREU
     };
 
     const char * String( int race );
     const char * DoubleLinedString( int race );
     int Rand();
 
-    uint8_t IndexToRace( const int index );
+    uint16_t IndexToRace( const int index );
 
     uint32_t getRaceIcnIndex( const int race, const bool isActivePlayer );
 

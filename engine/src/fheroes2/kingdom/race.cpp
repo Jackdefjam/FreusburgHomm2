@@ -22,6 +22,8 @@
  ***************************************************************************/
 #include "race.h"
 
+#include "freusburg.h" // FREUSBURG
+
 #include <cassert>
 
 #include "rand.h"
@@ -42,6 +44,8 @@ const char * Race::String( int race )
         return _( "Wizard" );
     case Race::NECR:
         return _( "Necromancer" );
+    case Race::FREU: // FREUSBURG
+        return _( "Freusburg" );
     case Race::MULT:
         return _( "Multi" );
     case Race::RAND:
@@ -72,6 +76,8 @@ const char * Race::DoubleLinedString( int race )
         return _( "doubleLined|Wizard" );
     case Race::NECR:
         return _( "doubleLined|Necro-\nmancer" );
+    case Race::FREU: // FREUSBURG
+        return _( "doubleLined|Freus-\nburg" );
     case Race::MULT:
         return _( "doubleLinedRace|Multi" );
     case Race::RAND:
@@ -89,7 +95,8 @@ const char * Race::DoubleLinedString( int race )
 
 int Race::Rand()
 {
-    switch ( Rand::Get( 1, 6 ) ) {
+    // FREUSBURG: 7 Völker, sobald das Volk freigeschaltet ist
+    switch ( Rand::Get( 1, Freusburg::isRaceSelectable ? 7 : 6 ) ) {
     case 1:
         return Race::KNGT;
     case 2:
@@ -100,6 +107,8 @@ int Race::Rand()
         return Race::WRLK;
     case 5:
         return Race::WZRD;
+    case 6:
+        return Race::FREU; // FREUSBURG
     default:
         break;
     }
@@ -112,6 +121,7 @@ bool Race::isMagicalRace( const int race )
     switch ( race ) {
     case KNGT:
     case BARB:
+    case FREU: // FREUSBURG: vorläufig Macht-Klasse (Burgvogt), Entscheidung offen
         return false;
     case SORC:
     case WRLK:
@@ -136,6 +146,7 @@ bool Race::isEvilRace( const int race )
     case KNGT:
     case SORC:
     case WZRD:
+    case FREU: // FREUSBURG: gutes Volk
     case MULT:
     case RAND:
         return false;
@@ -147,7 +158,7 @@ bool Race::isEvilRace( const int race )
     return false;
 }
 
-uint8_t Race::IndexToRace( const int index )
+uint16_t Race::IndexToRace( const int index )
 {
     switch ( index ) {
     case 0:
@@ -166,6 +177,8 @@ uint8_t Race::IndexToRace( const int index )
         return Race::MULT;
     case 7:
         return Race::RAND;
+    case 8:
+        return Race::FREU; // FREUSBURG: nur in Fork-Karten, Original-Karten kennen 0-7
     default:
         break;
     }
@@ -188,6 +201,8 @@ uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
         return isActivePlayer ? 55 : 74;
     case Race::NECR:
         return isActivePlayer ? 56 : 75;
+    case Race::FREU: // FREUSBURG: Platzhalter (Ritter-Symbol) bis eigene Grafik da ist
+        return isActivePlayer ? 51 : 70;
     case Race::MULT:
         return isActivePlayer ? 57 : 76;
     case Race::RAND:
@@ -215,6 +230,8 @@ int Race::getNextRace( const int race )
     case Race::WZRD:
         return Race::NECR;
     case Race::NECR:
+        return Freusburg::isRaceSelectable ? Race::FREU : Race::RAND; // FREUSBURG
+    case Race::FREU:
         return Race::RAND;
     case Race::RAND:
         return Race::KNGT;
@@ -231,6 +248,8 @@ int Race::getPreviousRace( const int race )
     switch ( race ) {
     case Race::KNGT:
         return Race::RAND;
+    case Race::FREU: // FREUSBURG
+        return Race::NECR;
     case Race::BARB:
         return Race::KNGT;
     case Race::SORC:
@@ -242,7 +261,7 @@ int Race::getPreviousRace( const int race )
     case Race::NECR:
         return Race::WZRD;
     case Race::RAND:
-        return Race::NECR;
+        return Freusburg::isRaceSelectable ? Race::FREU : Race::NECR; // FREUSBURG
     default:
         // Did you add a new race? Add the logic above
         assert( 0 );

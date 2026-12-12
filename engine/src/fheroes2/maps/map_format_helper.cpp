@@ -1299,7 +1299,8 @@ namespace Maps
             for ( const auto & object : map.tiles[tileId].objects ) {
                 if ( object.group == ObjectGroup::KINGDOM_TOWNS ) {
                     const PlayerColor color = Color::IndexToColor( getTownColorIndex( map, tileId, object.id ) );
-                    const uint8_t race = Race::IndexToRace( static_cast<int>( townObjects[object.index].metadata[0] ) );
+                    const uint16_t race = Race::IndexToRace( // FREUSBURG: 16 Bit
+            static_cast<int>( townObjects[object.index].metadata[0] ) );
 
                     world.addCastle( static_cast<int32_t>( tileId ), race, color );
                 }

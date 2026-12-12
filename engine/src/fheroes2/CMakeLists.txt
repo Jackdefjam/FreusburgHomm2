@@ -93,6 +93,7 @@ target_include_directories(
 	castle
 	dialog
 	editor
+	freusburg
 	game
 	gui
 	h2d
