@@ -86,8 +86,76 @@ def _median3(values, valid):
     return np.where(np.isnan(med), values, med)
 
 
-def h2_frame(prims, cam, bounds, glow=None, variant="B"):
-    """Ein Bild im Heroes-2-Stil. Rückgabe: RGBA uint8 (harte Alpha) und Puffer für Messungen."""
+def _mode_filter(values, mat, valid, passes):
+    """Mehrheitsfilter (3×3) je Material: Tonstufen bilden zusammenhängende Büschel statt Einzelpixel."""
+    H, W = values.shape
+    for _ in range(passes):
+        pad_v = np.pad(values, 1, mode="edge")
+        pad_m = np.pad(mat, 1, mode="constant", constant_values=-9)
+        pad_ok = np.pad(valid, 1)
+        cand = np.unique(values[valid])
+        counts = np.zeros((len(cand), H, W), np.int16)
+        for dy in range(3):
+            for dx in range(3):
+                v = pad_v[dy:dy + H, dx:dx + W]
+                same = pad_ok[dy:dy + H, dx:dx + W] & (pad_m[dy:dy + H, dx:dx + W] == mat)
+                for k, c in enumerate(cand):
+                    counts[k] += (same & (v == c)).astype(np.int16)
+        best = cand[np.argmax(counts, axis=0)]
+        own = np.zeros((H, W), np.int16)
+        for k, c in enumerate(cand):
+            own = np.where(values == c, counts[k], own)
+        # nur wechseln, wenn eine andere Stufe echt häufiger ist (Gleichstand behält den eigenen Wert)
+        win = counts.max(axis=0) > own
+        values = np.where(valid & win, best, values)
+    return values
+
+
+def _kmeans(x, k, iters=25):
+    """Einfaches k-Means (deterministisch: Startwerte über die Helligkeit verteilt, Ausreißer zuletzt)."""
+    order = np.argsort(x @ LUMA)
+    c = x[order[np.linspace(0, len(x) - 1, k).astype(int)]].astype(float)
+    if k >= 2:
+        # der Farbpunkt, der am weitesten von allen anderen Startwerten liegt, ersetzt den letzten Startwert
+        d = np.sqrt(((x[:, None, :] - c[None, :-1]) ** 2).sum(axis=2)).min(axis=1)
+        c[-1] = x[np.argmax(d)]
+    for _ in range(iters):
+        lab = np.argmin(((x[:, None, :] - c[None]) ** 2).sum(axis=2), axis=1)
+        for j in range(k):
+            if (lab == j).any():
+                c[j] = x[lab == j].mean(axis=0)
+    return c
+
+
+def derive_base_colors(prims, cam, bounds, glow=None, max_dist=0.12, k_max=6):
+    """Feste Grundfarben je Material, ermittelt am Standbild (für alle Bilder einer Einheit gleich, damit nichts flackert).
+    Je Material so viele Grundfarben, bis jede Flächenfarbe höchstens max_dist (RGB 0–1) von ihrer Grundfarbe entfernt
+    ist: kleine, deutlich andere Flächen wie die roten Hosenträger behalten so ihre eigene Farbe."""
+    buf = render_buffers(prims, cam, bounds, glow)
+    op = buf["opaque"]
+    _, col, _ = S.scene_sdf(prims, buf["pos"][op], want_col=True)
+    mat = buf["mat"][op]
+    out = {}
+    for m in np.unique(mat):
+        x = np.clip(col[mat == m], 0, 1)
+        distinct = len(np.unique(np.round(x, 3), axis=0))
+        for k in range(1, min(k_max, distinct) + 1):
+            c = _kmeans(x, k)
+            d = np.sqrt(((x[:, None, :] - c[None]) ** 2).sum(axis=2)).min(axis=1)
+            if d.max() <= max_dist:
+                break
+            # weiter mit mehr Grundfarben; Ausreißer bekommen beim nächsten k einen eigenen Startwert
+            far = x[np.argmax(d)]
+            c = np.vstack([c, far])
+        out[int(m)] = c if len(c) <= k_max else c[:k_max]
+    return out
+
+
+def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=None):
+    """Ein Bild im Heroes-2-Stil. Rückgabe: RGBA uint8 (harte Alpha) und Puffer für Messungen.
+    clean: Durchgänge des Mehrheitsfilters auf den Tonstufen (0 = aus).
+    base_colors: feste Grundfarben je Material (derive_base_colors); None = Flächenfarbe des Modells.
+    Beide Optionen sind für die Anpassung nach der Messung an Originalen (Arbeitsplan C1) gedacht."""
     buf = render_buffers(prims, cam, bounds, glow)
     op = buf["opaque"]
     H, W = op.shape
@@ -100,6 +168,13 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B"):
     if op.any():
         _, col, _ = S.scene_sdf(prims, buf["pos"][op], want_col=True)
         alb[op] = np.clip(col, 0, 1)
+    if base_colors:
+        mat_all = buf["mat"]
+        for m, cols in base_colors.items():
+            sel = op & (mat_all == m)
+            if sel.any():
+                lab = np.argmin(((alb[sel][:, None, :] - cols[None]) ** 2).sum(axis=2), axis=1)
+                alb[sel] = cols[lab]
     alb_s = alb
     lit = buf["rgb"]
     mat = buf["mat"]
@@ -110,6 +185,8 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B"):
         level = np.where(shade < upper, lv, level)
     shiny = np.isin(mat, list(SHINY))
     level = np.where(shiny & (shade >= HIGHLIGHT_AT), HIGHLIGHT_LEVEL, level)
+    if clean:
+        level = _mode_filter(level, mat, op & ~np.isin(mat, [S.FIRE]), clean)
 
     out = alb_s * level[..., None]
     # Schatten etwas wärmer und satter, Lichter etwas heller (gemalte Wirkung)
@@ -185,6 +262,32 @@ def group_palette(frames, groups):
             q = np.array(Image.fromarray(row).quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB")).reshape(-1, 3)
             f[..., :3][sel] = q
     return out, total
+
+
+def cluster_stats(rgba):
+    """Mittlere Größe gleichfarbiger Flächen (4er-Nachbarschaft) und Anteil der Einzelpixel."""
+    op = rgba[..., 3] > 0
+    key = (rgba[..., 0].astype(np.int64) << 16) | (rgba[..., 1].astype(np.int64) << 8) | rgba[..., 2]
+    seen = np.zeros_like(op)
+    sizes = []
+    H, W = op.shape
+    for y0, x0 in zip(*np.where(op)):
+        if seen[y0, x0]:
+            continue
+        k = key[y0, x0]
+        stack = [(y0, x0)]
+        seen[y0, x0] = True
+        n = 0
+        while stack:
+            y, x = stack.pop()
+            n += 1
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H and 0 <= xx < W and op[yy, xx] and not seen[yy, xx] and key[yy, xx] == k:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+        sizes.append(n)
+    sizes = np.array(sizes)
+    return float(sizes.mean()), float((sizes == 1).mean())
 
 
 def shared_palette(frames, colors=40):

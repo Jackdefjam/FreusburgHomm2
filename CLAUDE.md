@@ -36,3 +36,5 @@ Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) un
 - Entwicklung auf Branches `claude/...`, Zusammenführen nach `main` durch Gregor.
 - Build: `cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_IMAGE=ON && ninja -C build fheroes2`
 - Versionsnummer in `VERSION` und `CHANGELOG.md` pflegen.
+- Originaldaten nur mit `tools/h2_original.py` / `tools/vergleich_original.py` lesen; Ausgaben landen in
+  `data/original/` (in `.gitignore`). Leser-Prüfung: `python3 tests/check_h2_original.py build`.

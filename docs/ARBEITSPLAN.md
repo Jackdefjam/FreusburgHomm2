@@ -51,7 +51,7 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
-| C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Messprotokoll (ohne Originalbilder im Repo) | Zahlen nachvollziehbar |
+| C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Werkzeuge fertig (13.12.2026): `tools/h2_original.py` (Archiv, Palette, Sprites, Animationsdaten), `tools/vergleich_original.py` (Vergleichsblätter, Messwerte); **Messung wartet auf `HEROES2.AGG`** | `tests/check_h2_original.py`: Leser bitgenau gleich dem Dekoder der Engine (223 Sprites, 40 Animationsdateien, 52 Archiveinträge) ✓ |
 | C2 | Werkzeuge: Sprite-Bau (Bildfolgen, Ankerpunkte, Schatten), Archiv `freusburg.h2d`, Engine lädt eigene Bilder statt Platzhalter | Kette vom Quellbild bis ins Spiel | Testbild erscheint im Spiel |
 | C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studie 12.12.2026 (ohne Originale, Maß des Bauern als Rahmen): `docs/kreaturen/GRUBENKOBOLD.md` | ★ Gregor wählt Variante (offen) |
 | C4 | `STIL_H2.md` nach der Abnahme festschreiben | verbindliche Stilrichtung | ★ Gregor |

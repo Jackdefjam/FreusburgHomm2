@@ -96,6 +96,23 @@ Ohne `HEROES2.AGG` konnte nichts am Original gemessen werden. Sobald die Datei l
   ausgerichtet.
 - **Bodenschatten:** noch keiner; an den Originalen prüfen, ob und wie Heroes 2 ihn zeichnet.
 
+## Vergleich mit den Originalen (Gregors Auftrag 13.12.2026)
+
+Vorbereitet, wartet auf `HEROES2.AGG`. Ablauf, sobald die Datei lokal vorliegt:
+
+1. `python3 tools/vergleich_original.py PFAD/HEROES2.AGG` – Standbilder von Bauer, Kobold, Fee, Zentaur, Halbling,
+   Skelett, Bogenschütze, Zwerg und Ork neben Grubenkobold B und C auf einer Fußlinie, dazu die Animationsfolgen von
+   Bauer und Kobold aus den Original-Animationsdaten. Bilder nur unter `data/original/vergleich/` (nie committen).
+2. Messwerte vergleichen: Höhe über dem Fuß, Breite, Farbzahl, Helligkeit, Kontrast, Sättigung, Umriss (Helligkeit
+   und Anteil dunkler Randpixel), Pixelbüschel (mittlere Größe gleichfarbiger Flächen, Anteil Einzelpixel),
+   Lichtrichtung, Bodenschatten, Bildzahlen und Laufversatz je Animationsart.
+3. `tools/h2_sprite.py` danach einstellen. Vorbereitet, bis dahin aus: feste Grundfarben je Material
+   (`derive_base_colors`) und Mehrheitsfilter auf den Tonstufen (`clean`).
+
+Erste eigene Messung (ohne Originale): Die gleichfarbigen Flächen des Grubenkobolds sind im Mittel 2,1 px groß,
+61 % davon Einzelpixel. Die Regeln der Alpha, abgeleitet aus 57 Original-Sprite-Sätzen, verlangen „harte Büschel“
+und Stofffalten aus 1–3-px-Flächen statt Feinrauschen. Ob und wie weit das zu unruhig ist, zeigt der Vergleich.
+
 ## Zur Abnahme
 
 1. Stilvariante: B (dunkler Umriss) oder C (ohne Umriss)? A ist nur der Vergleich.

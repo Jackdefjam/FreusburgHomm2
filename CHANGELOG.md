@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.8 – 13.12.2026 (Branch claude/etappe1-volk)
+- Vergleich mit Heroes-2-Originalen vorbereitet (Arbeitsplan C1): `tools/h2_original.py` liest Archiv, Palette, Sprites
+  und Animationsdaten; `tools/vergleich_original.py` erzeugt Vergleichsblätter und Messwerte (nur lokal)
+- `tests/check_h2_original.py` prüft die Leser bitgenau gegen den Dekoder der Engine (auch in der Linux-CI)
+- `tools/h2_sprite.py`: Optionen für feste Grundfarben je Material und Mehrheitsfilter (aus, Einstellung nach der Messung)
+- Dateinamen der Originalkreaturen aus der Engine: `data/engine/kreaturen_dateien.csv`
+
 ## 0.0.7 – 12.12.2026 (Branch claude/etappe1-volk)
 - B1 abgenommen (Gregor 12.12.2026): Werte, Ersatz-Fähigkeiten; die zwei neuen Fähigkeiten kommen in B3
 - Studie Grubenkobold im Heroes-2-Stil (auf Gregors Wunsch vorgezogen): Stilstudie A/B/C, Sprite-Tabelle mit 34 Bildern
