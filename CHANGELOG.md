@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.11 – 13.12.2026 (Branch claude/etappe1-volk)
+- Arbeitsplan C2, Vorstufe: eigenes Archiv im AGG-Format, dessen Einträge Vorrang vor den Originalen haben
+  (`freusburg/freusburg_assets.h`, Einhängepunkt in `agg/agg.cpp`); `tools/h2_archiv.py` packt Bilder als ICN und
+  Animationsfolgen als BIN, mit Gegenprobe
+- Testkampf ohne Menü: `fheroes2 --testkampf` oder `FREUSBURG_TESTKAMPF=1` (`freusburg/freusburg_testkampf.h`,
+  Einhängepunkte in `game/fheroes2.cpp`, `game/game_mainmenu.cpp`, `battle/battle_main.cpp`)
+- Grubenkobold im echten Kampf geprüft (auf dem Platz des Bauern): Laufen, Hieb mit Schweif, Treffer, Tod
+
 ## 0.0.10 – 13.12.2026 (Branch claude/etappe1-volk)
 - Gregors Stilleitfaden für Heroes 2 als Grundlage aller grafischen Entscheidungen (`docs/STILLEITFADEN_H2.md`);
   `docs/STIL_H2.md` zeigt Regel für Regel die Umsetzung und wo die Originale abweichen

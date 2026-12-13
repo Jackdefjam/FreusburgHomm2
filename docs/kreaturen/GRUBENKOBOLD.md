@@ -137,12 +137,36 @@ Was sich aus der Messung ergab und weiter gilt:
 - **Schattengröße:** 164 px, mehr als bei den meisten einfeldrigen Originalen (59–135 px), weil der Grubenkobold
   breitbeinig steht und die Hacke hält.
 
+## Spieltest im Kampf (13.12.2026)
+
+So läuft er: `python3 tools/h2_archiv.py PFAD/HEROES2.AGG` packt die 35 Bilder als ICN und die Animationsfolgen als
+BIN in das Testarchiv `data/original/testkampf/freusburg_test.agg`, auf den Platz des Bauern (`PEASANT.ICN`,
+`PEAS_FRM.BIN`). Liegt das Archiv neben `HEROES2.AGG` im Datenordner, startet `fheroes2 --testkampf` (oder
+`FREUSBURG_TESTKAMPF=1`) sofort einen Kampf auf Gras: links drei Trupps Grubenkobolde (Freusburg), rechts Kobolde,
+Halblinge und Zwerge als Originale zum Vergleich, beide Seiten von der KI geführt. Danach endet das Spiel. Auch ohne
+`--testkampf` erscheinen mit dem Archiv überall Grubenkobolde statt Bauern, z. B. in „Battle Only“.
+
+Technischer Test:
+
+- Archiv: ICN und BIN mit dem eigenen Leser zurückgelesen, alle Bilder pixelgleich mit den PNG-Dateien (Farben,
+  Schatten als Transform-Stufe 2, Versatz), alle Animationsfolgen gleich `animation.json`.
+- Engine (Linux, Debug-Build mit Prüfungen): lädt das Archiv, der Kampf lief rund 30 Sekunden ohne Fehler und ohne
+  ausgelöste Prüfung. Gesehen: Laufen über mehrere Felder, Überkopfhieb mit Schweif, Treffer, Tod mit fliegendem Helm,
+  liegender Körper; Bodenschatten als Abdunkelung, Truppenzahl unter der Figur.
+- Takt, Lage der Truppenzahl und Augenpunkt stammen vom Bauern (gleiche Bauart): Laufgeschwindigkeit 465,
+  Leerlauf-Pause 5850; das Auge sitzt beim Grubenkobold bei (11, −42).
+
+Eindruck im Kampf (Sichtprüfung): Der Grubenkobold steht zwischen den Originalen, ohne aufzufallen; so groß wie der
+Halbling, kleiner als der Zwerg; der schwarze Umriss trennt ihn klar vom Gras; der Schweif ist beim Hieb zu sehen, die
+Todespose ist lesbar. Die Statuszeile nennt ihn noch „peasants“, weil er auf dem Platz des Bauern steht.
+
+Kampfbilder und -filme enthalten Originalgrafik und liegen nur lokal unter `data/original/testkampf/bilder/`.
+
 ## Noch offen (beim Einbau, C2)
 
-- **Takt:** Die Vorschau läuft mit 110 ms je Bild, nur zur Ansicht. Laufgeschwindigkeit und Leerlauf-Pause werden aus
-  einem Original gleicher Bauart übernommen (Bauer und Halbling: 465 / 5850 bzw. 9000; Kobold: 418 / 3600).
-- **Augenpunkt und Lage der Truppenzahl:** gehören in die Animationsdaten, werden beim Einbau gesetzt.
-- **Schatten im Archiv:** Alpha 128 wird beim Schreiben der Bilddatei zu Transform-Stufe 2.
+- **Eigener Platz:** eigene Kreaturen-ID, Name, Bildnamen und Animationsdatei statt des Bauern (mit B2).
+- **Weitere Bilder:** Porträt im Kreaturenfenster und kleine Symbole (heute noch die des Bauern).
+- **Takt:** vorerst vom Bauern übernommen (465 / 5850); nach Gregors Eindruck anpassen.
 
 ## Zur Abnahme
 

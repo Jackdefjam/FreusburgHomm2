@@ -39,3 +39,6 @@ Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) un
 - Versionsnummer in `VERSION` und `CHANGELOG.md` pflegen.
 - Originaldaten nur mit `tools/h2_original.py` / `tools/vergleich_original.py` lesen; Ausgaben landen in
   `data/original/` (in `.gitignore`). Leser-Prüfung: `python3 tests/check_h2_original.py build`.
+- Testkampf: `python3 tools/h2_archiv.py PFAD/HEROES2.AGG` baut `data/original/testkampf/freusburg_test.agg`
+  (Grubenkobold auf dem Platz des Bauern). Liegt es neben `HEROES2.AGG` im Datenordner, zeigt `fheroes2 --testkampf`
+  sofort einen Kampf, beide Seiten von der KI geführt. Kampfbilder enthalten Originalgrafik: nie committen.

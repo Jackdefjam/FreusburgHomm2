@@ -28,6 +28,7 @@
 #include "agg.h"
 #include "agg_file.h"
 #include "dir.h"
+#include "freusburg_assets.h" // FREUSBURG
 #include "settings.h"
 #include "tools.h"
 
@@ -39,6 +40,14 @@ namespace
 
 std::vector<uint8_t> AGG::getDataFromAggFile( const std::string & key, const bool ignoreExpansion )
 {
+    // FREUSBURG: eigene Bilder und Animationsdaten haben Vorrang vor den Originaldateien.
+    if ( Freusburg::Assets::isOpen() ) {
+        std::vector<uint8_t> own = Freusburg::Assets::read( key );
+        if ( !own.empty() ) {
+            return own;
+        }
+    }
+
     if ( !ignoreExpansion && heroes2x_agg.isGood() ) {
         // Make sure that the below container is not const and not a reference
         // so returning it from the function will invoke a move constructor instead of copy constructor.
@@ -113,6 +122,8 @@ bool AGG::AGGInitializer::init()
     }
 
     Settings::Get().EnablePriceOfLoyaltySupport( heroes2x_agg.isGood() );
+
+    Freusburg::Assets::open( aggFileNames ); // FREUSBURG
 
     return true;
 }

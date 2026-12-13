@@ -41,6 +41,7 @@
 #include "dialog_resolution.h"
 #include "dir.h"
 #include "editor_mainmenu.h"
+#include "freusburg_testkampf.h" // FREUSBURG
 #include "game.h" // IWYU pragma: associated
 #include "game_assets.h"
 #include "game_delays.h"
@@ -122,6 +123,12 @@ namespace
 
 void Game::runMainGameLoop()
 {
+    // FREUSBURG: Testkampf statt Hauptmenü (Arbeitsplan C2, freusburg/freusburg_testkampf.h)
+    if ( Freusburg::Testkampf::isRequested() ) {
+        Freusburg::Testkampf::run();
+        return;
+    }
+
     fheroes2::showTeamInfo();
     for ( const char * logo : { "NWCLOGO.SMK", "CYLOGO.SMK", "H2XINTRO.SMK" } ) {
         Video::ShowVideo( { { logo, Video::VideoControl::PLAY_CUTSCENE } } );

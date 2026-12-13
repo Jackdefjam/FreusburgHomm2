@@ -7,6 +7,9 @@ vergleich/
 
 # Build
 build/
+# fheroes2 kopiert das gebaute Programm nach dem Bauen in den Engine-Ordner (engine/src/fheroes2/CMakeLists.txt)
+engine/fheroes2
+engine/fheroes2.exe
 out/
 __pycache__/
 *.pyc

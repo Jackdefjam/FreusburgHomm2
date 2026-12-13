@@ -48,6 +48,7 @@
 
 #include "component_base.h"
 #include "exception.h"
+#include "freusburg_testkampf.h" // FREUSBURG
 #include "game.h"
 #include "game_init.h"
 #include "game_invalid_assets.h"
@@ -81,6 +82,8 @@ int main( int argc, char ** argv )
         Game::initEventHandler();
         Game::initAnimation();
         Game::initHotKeys();
+
+        Freusburg::Testkampf::parseArguments( argc, argv ); // FREUSBURG
 
         try {
             Game::runMainGameLoop();

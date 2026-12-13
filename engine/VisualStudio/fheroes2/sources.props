@@ -127,7 +127,9 @@
     <ClCompile Include="src\fheroes2\editor\editor_sphinx_window.cpp" />
     <ClCompile Include="src\fheroes2\editor\editor_ui_helper.cpp" />
     <ClCompile Include="src\fheroes2\editor\history_manager.cpp" />
+    <ClCompile Include="src\fheroes2\freusburg\freusburg_assets.cpp" />
     <ClCompile Include="src\fheroes2\freusburg\freusburg_format.cpp" />
+    <ClCompile Include="src\fheroes2\freusburg\freusburg_testkampf.cpp" />
     <ClCompile Include="src\fheroes2\game\difficulty.cpp" />
     <ClCompile Include="src\fheroes2\game\fheroes2.cpp" />
     <ClCompile Include="src\fheroes2\game\game.cpp" />
@@ -357,8 +359,10 @@
     <ClInclude Include="src\fheroes2\editor\editor_ui_helper.h" />
     <ClInclude Include="src\fheroes2\editor\history_manager.h" />
     <ClInclude Include="src\fheroes2\freusburg\freusburg.h" />
+    <ClInclude Include="src\fheroes2\freusburg\freusburg_assets.h" />
     <ClInclude Include="src\fheroes2\freusburg\freusburg_format.h" />
     <ClInclude Include="src\fheroes2\freusburg\freusburg_format_impl.h" />
+    <ClInclude Include="src\fheroes2\freusburg\freusburg_testkampf.h" />
     <ClInclude Include="src\fheroes2\game\difficulty.h" />
     <ClInclude Include="src\fheroes2\game\game.h" />
     <ClInclude Include="src\fheroes2\game\game_assets.h" />

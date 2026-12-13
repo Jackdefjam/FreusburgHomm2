@@ -41,6 +41,7 @@
 #include "campaign_savedata.h"
 #include "captain.h"
 #include "dialog.h"
+#include "freusburg_testkampf.h" // FREUSBURG
 #include "game.h"
 #include "heroes.h"
 #include "heroes_base.h"
@@ -381,6 +382,11 @@ Battle::Result Battle::Loader( Army & attackingArmy, Army & defendingArmy, const
         }
     }
 #endif
+
+    // FREUSBURG: den Testkampf immer zeigen, auch ohne Debug-Build (freusburg/freusburg_testkampf.h)
+    if ( Freusburg::Testkampf::isRunning() ) {
+        showBattle = true;
+    }
 
     const uint32_t battleSeed = computeBattleSeed( tileIndex, world.GetMapSeed(), attackingArmy, defendingArmy );
 
