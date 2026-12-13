@@ -46,14 +46,15 @@ Platzhaltern (Phase A und B). Grafik entsteht ab Phase C, immer erst als Studie.
 ## Phase C · Stil festlegen (vor jeder Serienarbeit)
 
 > **Vorgezogen auf Gregors Wunsch (12.12.2026):** C3 Stilstudie und die Sprite-Tabelle des Grubenkobolds (Teil von D1)
-> entstehen schon jetzt, ohne Originaldaten. Größe, Kamera, Licht und Palette sind deshalb Arbeitswerte; C1 (Messen am
-> Original) folgt, sobald `HEROES2.AGG` lokal vorliegt. Ergebnis: `docs/kreaturen/GRUBENKOBOLD.md`.
+> entstanden zuerst ohne Originaldaten. Am 13.12.2026 hat Gregor `HEROES2.AGG` bereitgestellt; C1 (Messen am Original)
+> ist erledigt und der Grubenkobold daran eingestellt. Ergebnis: `docs/kreaturen/GRUBENKOBOLD.md`, Messwerte in
+> `docs/STIL_H2.md` Abschnitt 3.
 
 | Nr. | Schritt | Ergebnis | Prüfung |
 |---|---|---|---|
-| C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Werkzeuge fertig (13.12.2026): `tools/h2_original.py` (Archiv, Palette, Sprites, Animationsdaten), `tools/vergleich_original.py` (Vergleichsblätter, Messwerte); **Messung wartet auf `HEROES2.AGG`** | `tests/check_h2_original.py`: Leser bitgenau gleich dem Dekoder der Engine (223 Sprites, 40 Animationsdateien, 52 Archiveinträge) ✓ |
+| C1 | Palette aus eigener `HEROES2.AGG` lokal auslesen; Originale messen: Größen je Stufe, Farbbereiche, Bildzahlen der Animationen, Stadtbild-Aufbau | Kreaturen gemessen (13.12.2026): Stufe 1 und drei Vergleichseinheiten, Größe, Farben, Umriss, Pixelstruktur, Bodenschatten, Bildzahlen und Takt der Animationen (`docs/STIL_H2.md` Abschnitt 3); Palette lokal in `data/original/`. Werkzeuge `tools/h2_original.py`, `tools/vergleich_original.py`. **Stadtbild-Aufbau noch offen** (vor E1) | `tests/check_h2_original.py`: Leser bitgenau gleich dem Dekoder der Engine (223 Sprites, 40 Animationsdateien, 52 Archiveinträge) ✓ |
 | C2 | Werkzeuge: Sprite-Bau (Bildfolgen, Ankerpunkte, Schatten), Archiv `freusburg.h2d`, Engine lädt eigene Bilder statt Platzhalter | Kette vom Quellbild bis ins Spiel | Testbild erscheint im Spiel |
-| C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studie 12.12.2026 (ohne Originale, Maß des Bauern als Rahmen): `docs/kreaturen/GRUBENKOBOLD.md` | ★ Gregor wählt Variante (offen) |
+| C3 | **Stilstudie Grubenkobold** A/B/C neben drei Originaleinheiten gleicher Stufe, vergrößert und in Spielgröße | Studie 12.12.2026, am 13.12.2026 an den Originalen eingestellt (Variante B, 60 px, Kamera 15°, KB.PAL, Bodenschatten): `docs/kreaturen/GRUBENKOBOLD.md` | ★ Gregor nimmt ab (offen) |
 | C4 | `STIL_H2.md` nach der Abnahme festschreiben | verbindliche Stilrichtung | ★ Gregor |
 
 ## Phase D · Kreaturen (Ziel 2)
@@ -64,7 +65,7 @@ Kartenfigur → Einbau → Kampftest.
 
 | Nr. | Kreaturen |
 |---|---|
-| D1 | Grubenkobold → Goldhauer · Grubenkobold: Sprite-Tabelle mit 34 Bildern und Animationsabfolge als Studie (12.12.2026), Abnahme offen; Goldhauer folgt |
+| D1 | Grubenkobold → Goldhauer · Grubenkobold: Sprite-Tabelle mit 34 Bildern und Animationsabfolge als Studie (12.12.2026, an den Originalen eingestellt 13.12.2026), Abnahme offen; Goldhauer folgt |
 | D2 | Gundolf → Flammenweiser (Schuss-Animation und Feuerball) |
 | D3 | Wurzelhüter → Wappenhüter |
 | D4 | Schließergeist → Wächtergeist |

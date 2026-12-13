@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Grubenkobold im Heroes-2-Stil (STUDIE, nicht eingebaut): Einzelbilder, Sprite-Tabelle mit Animationsabfolge,
-Vorschau und Stilstudie A/B/C.
+Vorschau und Vorher/nachher-Vergleich (die Stilstudie A/B/C vom 12.12.2026 bleibt als Bild erhalten).
 
   python3 tools/build_grubenkobold_h2.py            alles
-  python3 tools/build_grubenkobold_h2.py --studie   nur Stilstudie A/B/C (Standbild)
+  python3 tools/build_grubenkobold_h2.py --studie   nur Vorher/nachher-Vergleich (Standbild)
   python3 tools/build_grubenkobold_h2.py --nur-vorschau   Tabelle und Vorschau aus den gespeicherten Einzelbildern
 
 Figur und Bewegungen sind die abgenommenen Entwürfe der VCMI-Mod (tools/modell/, Abnahmen 25./26.10.2026:
@@ -16,8 +16,11 @@ Bildzahl und Aufbau nach Heroes 2:
 - Laufen wie in Heroes 2: Die Bilder selbst wandern über das Feld (44 px, Battle::Cell::widthPx); die Engine
   verschiebt Läufer nicht (battle_interface.cpp). Der Standfuß bleibt dadurch am Boden stehen.
 
-Arbeitswerte (nicht am Original gemessen, Originaldaten lagen nicht vor): Zoom 1,03 = Höhe 48 px (etwa drei Viertel
-des Original-Bauern mit 64 px), Kamera und Licht wie in der VCMI-Mod, Arbeitspalette statt KB.PAL, Vorschau-Takt.
+Eingestellt am 13.12.2026 durch Vergleich mit den Originalen (tools/vergleich_original.py): Höhe 60 px (Originale der
+Stufe 1: 59–68 px), Kamera 15° statt 24° (fast seitliche Ansicht wie die Originale), durchgehende Schattierung mit
+kräftigem Hauptlicht auf den Rampen der Heroes-2-Palette KB.PAL (aus der eigenen HEROES2.AGG, nur lokal; ohne sie
+fällt das Skript auf eine Arbeitspalette zurück), Stoff- und Fellstruktur an, Bodenschatten wie die Originale (Licht
+von vorn oben, im RGBA-Bild als Alpha 128 = Transform 2 der Engine). Der Vorschau-Takt bleibt nur zur Ansicht.
 """
 import json
 import math
@@ -39,9 +42,14 @@ import grubenkobold_anim as A  # noqa: E402
 import grubenkobold_model as G  # noqa: E402
 
 OUT = os.path.join(ROOT, "art", "kreaturen", "grubenkobold")
-ZOOM = 1.03
-BOUNDS = (-60, 56, -16, 82)            # Bildschirm-px, y nach oben; Fußlinie bei y = -4 (Camera.pivot_y)
-SOLE_SHIFT = 1                         # px nach unten: die Sohlen des Standbilds stehen direkt auf dem Boden (gemessen)
+ZOOM = 1.27                            # Höhe 60 px über dem Fuß
+ELEVATION = 15.0                       # Kamera-Höhenwinkel (VCMI-Mod: 24°)
+TEXTURED = True                        # Stoff- und Fellstruktur des VCMI-Modells
+GROUND_Y = 0.8                         # Bodenebene im Modell (knapp unter den Sohlen)
+SHADOW_LIGHT = (0.0, 0.80, 0.60)       # Licht für den Bodenschatten: von vorn oben, Schatten fällt nach hinten
+BOUNDS = (-80, 72, -24, 100)           # Bildschirm-px, y nach oben; Fußlinie bei y = -4 (Camera.pivot_y)
+SOLE_SHIFT = None                      # px nach unten, damit die Sohlen des Standbilds in Zeile -1 stehen (wie die
+                                       # Originale); wird am Standbild gemessen (calibrate_sole)
 WINCE_GAIN = 1.6                       # Treffer kräftiger als in der VCMI-Mod: bei 48 px sonst kaum vom Stehen zu unterscheiden
 FOOT_Y = -4
 ANCHOR = (0 - BOUNDS[0], BOUNDS[3] - FOOT_Y)   # Pixel des Fußpunkts im Renderfenster (Spalte, Zeile)
@@ -53,8 +61,7 @@ GRASS = (79, 107, 46, 255)             # nur Vorschau-Hintergrund
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# flache Grundfarben (keine Stofftextur): Heroes 2 lebt von großen Farbflächen
-A.KOB[None] = G.Grubenkobold("C2", textured=False)
+A.KOB[None] = G.Grubenkobold("C2", textured=TEXTURED)
 # Laufschritt so, dass der Standfuß bei 44 px je Laufzyklus am Boden stehen bleibt
 A.STEP = STEP_PX / math.cos(math.radians(YAW)) / ZOOM
 
@@ -150,18 +157,20 @@ def stamp_eyes(rgba, buf, prims, cam):
     return rgba
 
 
-def render_frame(pose, rot, helm, variant):
+def render_frame(pose, rot, helm, variant, shadow=True):
     prims, glow = A.scene(pose, None, rot, helm)
-    cam = S.Camera(zoom=ZOOM)
-    rgba, buf = H.h2_frame(prims, cam, BOUNDS, glow, variant)
+    cam = S.Camera(elevation=ELEVATION, zoom=ZOOM)
+    rgba, buf = H.h2_frame(prims, cam, BOUNDS, glow, variant, shadow=(GROUND_Y, SHADOW_LIGHT) if shadow else None)
     if variant != "A":
         stamp_eyes(rgba, buf, prims, cam)
     if SOLE_SHIFT:
-        rgba = np.roll(rgba, SOLE_SHIFT, axis=0)
-        rgba[:SOLE_SHIFT] = 0
+        k = SOLE_SHIFT
+        cut = slice(0, k) if k > 0 else slice(k, None)      # herausgeschobene Zeilen leeren
+        rgba = np.roll(rgba, k, axis=0)
+        rgba[cut] = 0
         if "group" in buf:
-            buf["group"] = np.roll(buf["group"], SOLE_SHIFT, axis=0)
-            buf["group"][:SOLE_SHIFT] = -1
+            buf["group"] = np.roll(buf["group"], k, axis=0)
+            buf["group"][cut] = -1
     return rgba, buf
 
 
@@ -179,83 +188,119 @@ def shift(rgba, dx):
 
 # --------------------------------------------------------------------------------------------------------------------
 def study():
-    """Stilstudie: dasselbe Standbild als A (Heroes-3-Darstellung verkleinert), B und C (Heroes-2-Pixelstil)."""
-    pose = A.P()
-    imgs, groups = {}, {}
-    for v in "ABC":
-        rgba, buf = render_frame(pose, None, None, v)
-        imgs[v] = rgba
-        groups[v] = buf.get("group")
-    for v in "BC":
-        (imgs[v],), _ = H.group_palette([imgs[v]], [groups[v]])
-    crops = {v: imgs[v] for v in imgs}
-    # gemeinsamer Ausschnitt
-    boxes = [H.bbox(im) for im in crops.values()]
-    x0 = min(b[0] for b in boxes) - 4
-    x1 = max(b[2] for b in boxes) + 4
-    y0 = min(b[1] for b in boxes) - 18
-    y1 = ANCHOR[1] + 3
+    """Vorher/nachher (nur eigene Bilder): Stand vom 12.12. gegen die am 13.12. an den Originalen eingestellte Fassung,
+    mit den Messwerten. Die Originale selbst erscheinen hier nicht, nur ihre gemessenen Spannen als Zahlen."""
+    global ZOOM, ELEVATION, SOLE_SHIFT
+    import vergleich_original as V
+    keep = (ZOOM, ELEVATION)
+    prof = {k: getattr(H, k) for k in ("SHADING", "LIGHT", "GRAIN_OFF", "BANDS", "SATURATION", "OUTLINE_BLACK",
+                                        "HIGHLIGHT_LEVEL")}
+    # Fassung vom 12.12.2026: vier Tonstufen, flache Farben, Licht der VCMI-Mod, Zoom 1,03, Kamera 24°,
+    # Arbeitspalette, ohne Schatten
+    ZOOM, ELEVATION, SOLE_SHIFT = 1.03, 24.0, 1
+    H.set_profile(SHADING="stufen", LIGHT={}, GRAIN_OFF=False, BANDS=((0.24, 0.50), (0.44, 0.72), (0.80, 0.95), (99.0, 1.12)),
+                  SATURATION=1.15, OUTLINE_BLACK=0.45, HIGHLIGHT_LEVEL=1.5)
+    A.KOB[None] = G.Grubenkobold("C2", textured=False)
+    old, buf = render_frame(A.P(), None, None, "B", shadow=False)
+    (old,), _ = H.group_palette([old], [buf["group"]])
+    # Fassung vom 13.12.2026
+    ZOOM, ELEVATION = keep
+    H.set_profile(**prof)
+    A.KOB[None] = G.Grubenkobold("C2", textured=TEXTURED)
+    calibrate_sole()
+    new, buf = render_frame(A.P(), None, None, "B")
+    new = finish_palette({1: new}, {1: buf["group"]})[0][1]
+
+    def crop(im):
+        b = H.bbox(im)
+        return im[b[1]:b[3] + 1, b[0]:b[2] + 1], (b[0] - ANCHOR[0], b[1] - ANCHOR[1])
+
+    (o, otl), (n, ntl) = crop(old), crop(new)
+    mo = V.measure(o, otl)
+    mn = V.measure(n, ntl, shadow_mask=(n[..., 3] == H.SHADOW_ALPHA))
     Z = 5
-    labels = {"A": "A  Heroes-3-Darstellung,\n    nur verkleinert (Vergleich)", "B": "B  Heroes-2-Pixelstil,\n    dunkler Umriss",
-              "C": "C  Heroes-2-Pixelstil,\n    ohne Umriss"}
-    cw = (x1 - x0) * Z
-    ch = (y1 - y0) * Z
-    peasant = (36, 64)
-    W = max(30 + 3 * (cw + 30) + peasant[0] * Z + 60, 1080)
-    Hh = 70 + ch + 120 + 140
+    L, R, T, Bt = -30, 30, -66, 4                  # Ausschnitt um den Fußpunkt (px)
+    cw, ch = (R - L) * Z, (Bt - T) * Z
+    W = 30 + 2 * (cw + 30) + 560
+    Hh = 60 + ch + 40 + (Bt - T) + 40
     sheet = Image.new("RGB", (W, Hh), (236, 232, 222))
     d = ImageDraw.Draw(sheet)
-    d.text((30, 18), "Grubenkobold – Stilstudie Heroes 2 (STUDIE, nicht eingebaut)", font=font(22, True), fill=(30, 24, 18))
-    d.text((30, 46), "Standbild, gleiche Figur und Pose wie in der VCMI-Mod. 5-fach vergrößert; darunter in Spielgröße.",
-           font=font(14), fill=(60, 52, 44))
-    xs = 30
-    for v in "ABC":
-        im = Image.fromarray(crops[v][y0:y1, x0:x1])
-        bg = Image.new("RGBA", im.size, GRASS)
-        bg.alpha_composite(im)
-        big = bg.resize((im.width * Z, im.height * Z), Image.NEAREST)
-        sheet.paste(big.convert("RGB"), (xs, 80))
-        d.text((xs, 80 + ch + 8), labels[v], font=font(15, v != "A"), fill=(30, 24, 18))
-        # Spielgröße
-        sheet.paste(bg.convert("RGB"), (xs, 80 + ch + 60))
-        b = H.bbox(crops[v])
-        d.text((xs + im.width + 10, 80 + ch + 60), f"{b[2] - b[0] + 1} × {b[3] - b[1] + 1} px", font=font(13), fill=(60, 52, 44))
-        xs += cw + 30
-    # Maßstab: Rahmen des Original-Bauern (nur Maße, keine Originalgrafik)
-    px = xs
-    top = 80 + ch - peasant[1] * Z - 3 * Z
-    d.rectangle([px, top, px + peasant[0] * Z, top + peasant[1] * Z], outline=(150, 40, 30), width=2)
-    d.text((px, top + peasant[1] * Z + 8), "Rahmen des Original-Bauern\n36 × 64 px (nur Maß,\nkeine Originalgrafik)", font=font(13),
-           fill=(150, 40, 30))
-    hb = H.bbox(crops["B"])
-    d.text((30, Hh - 120), f"Höhe {hb[3] - hb[1] + 1} px = etwa {round(100 * (hb[3] - hb[1] + 1) / peasant[1])} % des Original-Bauern "
-           "(Arbeitswert, Ziel „klein und quirlig“ wie der Imp; am Original-Kobold und -Halbling zu prüfen).",
-           font=font(13), fill=(60, 52, 44))
-    d.text((30, Hh - 98), "B/C: harte Pixelkanten, vier Tonstufen je Fläche, Glanz nur auf Metall, Auge als ein gelbes Pixel, "
-           "Arbeitspalette je Material (noch nicht KB.PAL).", font=font(13), fill=(60, 52, 44))
-    d.text((30, Hh - 76), "Kamera und Licht wie in der VCMI-Mod (Arbeitswerte). Hintergrund nur zur Ansicht.", font=font(13),
-           fill=(60, 52, 44))
+    d.text((30, 14), "Grubenkobold – vorher / nachher: an den Heroes-2-Originalen eingestellt (STUDIE, 13.12.2026)",
+           font=font(19, True), fill=(30, 24, 18))
+    d.text((30 + 2 * (cw + 30), 50), "5-fach vergrößert, darunter Spielgröße; rote Linie = Fußpunkt", font=font(12),
+           fill=(90, 80, 70))
+    for k, (title, im, tl) in enumerate((("vorher (12.12.)", o, otl), ("nachher (13.12.)", n, ntl))):
+        cell = Image.new("RGBA", (R - L, Bt - T), GRASS)
+        cell.alpha_composite(Image.fromarray(im), (tl[0] - L, tl[1] - T))
+        x = 30 + k * (cw + 30)
+        sheet.paste(cell.resize((cw, ch), Image.NEAREST).convert("RGB"), (x, 50))
+        d.line([x, 50 + (0 - T) * Z, x + cw, 50 + (0 - T) * Z], fill=(170, 40, 30), width=1)
+        d.text((x, 50 + ch + 8), title, font=font(14, True), fill=(30, 24, 18))
+        sheet.paste(cell.convert("RGB"), (x, 50 + ch + 34))
+    rows = [("Messwert (Standbild)", "Originale Stufe 1", "vorher", "nachher"),
+            ("Höhe über dem Fuß", "59–68 px", f"{mo['hoehe_ueber_fuss']} px", f"{mn['hoehe_ueber_fuss']} px"),
+            ("Farben im Bild", "72–110", str(mo["farben"]), str(mn["farben"])),
+            ("Helligkeit", "0,22–0,39", f"{mo['helligkeit']:.2f}", f"{mn['helligkeit']:.2f}"),
+            ("Kontrast", "0,21–0,34", f"{mo['kontrast']:.2f}", f"{mn['kontrast']:.2f}"),
+            ("Umriss-Helligkeit", "0,02–0,10", f"{mo['rand_helligkeit']:.2f}", f"{mn['rand_helligkeit']:.2f}"),
+            ("gleichfarbige Flächen Ø", "1,3–1,6 px", f"{mo['bueschel_mittel']:.1f} px", f"{mn['bueschel_mittel']:.1f} px"),
+            ("davon Einzelpixel", "76–84 %", f"{mo['bueschel_einzelpixel_anteil']:.0%}", f"{mn['bueschel_einzelpixel_anteil']:.0%}"),
+            ("Bodenschatten", "immer", "nein", f"ja, {mn.get('schatten_pixel', 0)} px")]
+    x0 = 30 + 2 * (cw + 30)
+    y = 70
+    for r_ in rows:
+        for c, txt in enumerate(r_):
+            d.text((x0 + (0, 190, 340, 430)[c], y), txt.replace(".", ",") if c >= 2 else txt, font=font(13, r_ is rows[0]),
+                   fill=(30, 24, 18))
+        y += 26
+    d.text((x0, y + 14), "Originale: Bauer, Kobold, Fee, Zentaur, Halbling, Skelett\n(Standbilder, gemessen mit "
+           "tools/vergleich_original.py).\nHier nur die Zahlen, keine Originalgrafik.", font=font(12), fill=(90, 80, 70))
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, "studie_stil_abc.png")
+    path = os.path.join(OUT, "stil_vorher_nachher.png")
     sheet.save(path)
     return path
 
 
 # --------------------------------------------------------------------------------------------------------------------
+def calibrate_sole():
+    """Verschiebung so, dass die Sohlen des Standbilds in Zeile -1 über dem Fußpunkt stehen (alle Originale: -1)."""
+    global SOLE_SHIFT
+    SOLE_SHIFT = 0
+    rgba, _ = render_frame(A.P(), None, None, "B", shadow=False)
+    b = H.bbox(rgba, opaque_only=True)
+    SOLE_SHIFT = (ANCHOR[1] - 1) - b[3]
+    return SOLE_SHIFT
+
+
+def finish_palette(frames_by_nr, groups_by_nr):
+    """Heroes-2-Palette, wenn lokal vorhanden; sonst Arbeitspalette je Material."""
+    nrs = sorted(frames_by_nr)
+    if H.kb_palette() is not None:
+        out = {n: H.quantize_kb(frames_by_nr[n])[0] for n in nrs}
+        name = "KB.PAL"
+    else:
+        q, _ = H.group_palette([frames_by_nr[n] for n in nrs], [groups_by_nr[n] for n in nrs])
+        out = dict(zip(nrs, q))
+        name = "Arbeitspalette (KB.PAL fehlt lokal)"
+    allpix = np.concatenate([f[..., :3][f[..., 3] == 255] for f in out.values()])
+    return out, name, int(len(np.unique(allpix, axis=0)))
+
+
 def build_all(log=print):
     frames = frame_list()
     rendered = {}
     groups = {}
+    log(f"Sohlen-Ausrichtung: {calibrate_sole()} px")
     t0 = time.time()
     for nr, grp, txt, pose, rot, helm, dx in frames:
         rgba, buf = render_frame(pose, rot, helm, "B")
         rendered[nr] = rgba
         groups[nr] = buf["group"]
-        log(f"Bild {nr:2d} {grp:12s} {txt:28s} {time.time() - t0:6.0f} s")
+        a = rgba[..., 3] > 0
+        cut = " – ABGESCHNITTEN (BOUNDS zu klein)" if a[0].any() or a[-1].any() or a[:, 0].any() or a[:, -1].any() else ""
+        log(f"Bild {nr:2d} {grp:12s} {txt:28s} {time.time() - t0:6.0f} s{cut}")
     nrs = sorted(rendered)
-    q, ncol = H.group_palette([rendered[n] for n in nrs], [groups[n] for n in nrs])
-    for n, im in zip(nrs, q):
-        rendered[n] = im
+    rendered, palette_name, ncol = finish_palette(rendered, groups)
 
     # Einzelbilder (zugeschnitten) und Versatz zum Fußpunkt
     fdir = os.path.join(OUT, "bilder")
@@ -272,10 +317,13 @@ def build_all(log=print):
         Image.fromarray(crop).save(os.path.join(fdir, f"{n:02d}.png"))
         meta.append(dict(nr=n, datei=f"bilder/{n:02d}.png", gruppe=info[n][1], text=info[n][2], w=int(crop.shape[1]),
                          h=int(crop.shape[0]), x=int(b[0] - ANCHOR[0] + dx), y=int(b[1] - ANCHOR[1])))
-    hb = H.bbox(rendered[1])
+    hb = H.bbox(rendered[1], opaque_only=True)
     doc = {
-        "_hinweis": "STUDIE 12.12.2026, nicht eingebaut. x/y: Versatz der linken oberen Bildecke zum Fußpunkt der Einheit "
-                    "(Mitte des Feldes am Boden) in px, y nach unten. Laufbilder enthalten den Weg über das Feld (44 px je Zyklus).",
+        "_hinweis": "STUDIE 13.12.2026 (an Originalen eingestellt), nicht eingebaut. x/y: Versatz der linken oberen Bildecke zum "
+                    "Fußpunkt der Einheit (Mitte des Feldes am Boden) in px, y nach unten. Laufbilder enthalten den Weg über das "
+                    "Feld (44 px je Zyklus). Pixel mit Alpha 128 sind Bodenschatten (in der Engine Transform-Stufe 2).",
+        "palette": palette_name,
+        "kamera_grad": ELEVATION,
         "einheit": "Grubenkobold",
         "zoom": ZOOM,
         "hoehe_standbild_px": int(hb[3] - hb[1] + 1),
@@ -318,13 +366,13 @@ def make_sheet(frames, rendered):
     d = ImageDraw.Draw(sheet)
     d.text((24, 16), "Grubenkobold – Sprite-Tabelle mit Animationsabfolge (STUDIE, Heroes-2-Stil, Variante B)",
            font=font(22, True), fill=(30, 24, 18))
-    hb = H.bbox(rendered[1])
+    hb = H.bbox(rendered[1], opaque_only=True)
     d.text((24, 48), f"34 Bilder + leeres Bild 0 · 3-fach vergrößert · Standbild {hb[2] - hb[0] + 1} × {hb[3] - hb[1] + 1} px · "
            "rote Linie = Boden, roter Strich = Fußpunkt (Feldmitte)", font=font(14), fill=(60, 52, 44))
     d.text((24, 70), "Laufbilder hier auf der Stelle; im Spiel wandern sie um den angegebenen Versatz über das Feld "
            "(44 px je Laufzyklus, siehe Vorschau).", font=font(14), fill=(60, 52, 44))
-    d.text((24, 92), "Arbeitswerte: Größe, Kamera, Licht und Palette noch nicht am Original gemessen (Originaldaten fehlen).",
-           font=font(14), fill=(140, 50, 30))
+    d.text((24, 92), "Eingestellt am 13.12.2026 im Vergleich mit Bauer, Kobold, Halbling, Zwerg u. a.: Größe, Kamera 15°, "
+           "Heroes-2-Palette, Pixelstruktur, Umriss, Bodenschatten (dunkle Fläche).", font=font(14), fill=(140, 50, 30))
     y = 128
     for name, fs in rows:
         d.text((24, y + 22 + chh * Z // 2 - 10), name, font=font(17, True), fill=(30, 24, 18))

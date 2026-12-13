@@ -5,7 +5,7 @@
 
 Liest die Originale mit tools/h2_original.py (geprüft gegen den Dekoder der Engine: tests/check_h2_original.py) und
 schreibt nach data/original/vergleich/ (in .gitignore, nie committen):
-  stand_vergleich.png      Standbilder der Originale und des Grubenkobolds (B, C) auf einer Fußlinie, 1:1 und 4-fach
+  stand_vergleich.png      Standbilder der Originale und des Grubenkobolds auf einer Fußlinie, 1:1 und 4-fach
   animation_vergleich.png  Animationsfolgen Bauer, Kobold (Original) und Grubenkobold nebeneinander
   messwerte.json           Messwerte (nur Zahlen; dürfen in die Doku)
 und gibt die Messwerte als Tabelle aus.
@@ -137,6 +137,19 @@ def load_originals(archives, pal):
     return out
 
 
+def static_index(sprites, anim):
+    """Standbild laut BIN; ist es offensichtlich defekt (Halbling: Bild 1 ist 278 px breit), das erste brauchbare
+    Leerlauf- oder Laufbild."""
+    a = anim["animations"]
+    cands = a["STATIC"] + a["IDLE1"] + a["IDLE2"] + a["MOVE_MAIN"]
+    widths = [sprites[n].w for n in cands if n < len(sprites)]
+    ref = float(np.median(widths)) if widths else 0
+    for n in cands:
+        if n < len(sprites) and sprites[n].w <= 2.5 * ref and sprites[n].opaque.any():
+            return n
+    return cands[0]
+
+
 def load_unit():
     with open(os.path.join(UNIT, "animation.json"), encoding="utf-8") as f:
         doc = json.load(f)
@@ -146,17 +159,6 @@ def load_unit():
             continue
         frames[b["nr"]] = (np.array(Image.open(os.path.join(UNIT, b["datei"])).convert("RGBA")), (b["x"], b["y"]))
     return doc, frames
-
-
-def render_variant_c():
-    """Standbild in Variante C für die Messung (Variante B liegt als Einzelbild vor)."""
-    sys.path.insert(0, os.path.join(HERE, "modell"))
-    import build_grubenkobold_h2 as Bk
-    rgba, buf = Bk.render_frame(Bk.A.P(), None, None, "C")
-    (rgba,), _ = Bk.H.group_palette([rgba], [buf["group"]])
-    b = Bk.H.bbox(rgba)
-    crop = rgba[b[1]:b[3] + 1, b[0]:b[2] + 1]
-    return crop, (b[0] - Bk.ANCHOR[0], b[1] - Bk.ANCHOR[1])
 
 
 def place(canvas, rgba, foot_x, foot_y, top_left, scale=1):
@@ -238,7 +240,7 @@ def main():
     entries = []
     anim_info = {}
     for name, (sprites, anim, r) in originals.items():
-        idx = anim["animations"]["STATIC"][0] if anim["animations"]["STATIC"] else 1
+        idx = static_index(sprites, anim)
         s = sprites[idx]
         rgba = O.to_rgba(s, pal, shadow=False)
         m = measure(rgba, (s.ox, s.oy), shadow_mask=s.shadow)
@@ -254,14 +256,9 @@ def main():
         anim_info[name]["laufversatz_x"] = [int(sprites[n].ox) for n in a["MOVE_MAIN"] if n < len(sprites)]
 
     im_b, tl_b = unit[1]
-    results["Grubenkobold B"] = measure(im_b, tl_b)
-    entries.append(("Grubenkobold B", im_b, tl_b))
-    try:
-        im_c, tl_c = render_variant_c()
-        results["Grubenkobold C"] = measure(im_c, tl_c)
-        entries.append(("Grubenkobold C", im_c, tl_c))
-    except Exception as e:  # noqa: BLE001 – Messung ohne C ist auch brauchbar
-        print("Variante C nicht gerechnet:", e)
+    # eigene Bilder: Alpha 128 = Bodenschatten (wird in der Engine Transform-Stufe 2)
+    results["Grubenkobold"] = measure(im_b, tl_b, shadow_mask=(im_b[..., 3] > 0) & (im_b[..., 3] < 255))
+    entries.append(("Grubenkobold", im_b, tl_b))
     anim_info["Grubenkobold"] = {k: len(v) for k, v in doc["animationen"].items()}
     anim_info["Grubenkobold"]["laufversatz_x"] = [unit[n][1][0] for n in doc["animationen"]["MOVE_MAIN"]]
 

@@ -2,23 +2,23 @@
 """Heroes-2-Darstellung für Kreaturen aus dem numpy-SDF-Renderer (STUDIE, Arbeitsplan C3/D).
 
 Grundlage: das abgenommene 3D-Modell aus der VCMI-Mod (tools/modell/, numpy-Renderer npsdf). Neu ist nur die
-Darstellung, nach den Regeln aus docs/STIL_H2.md und dem Sprite-Standard der Alpha (gemessen an HEROES2.AGG):
+Darstellung, eingestellt am 13.12.2026 durch Vergleich mit den Heroes-2-Originalen (docs/STIL_H2.md Abschnitt 3):
 
 - Spielgröße direkt rechnen, kein Verkleinern eines großen Bildes; harte Pixelkanten, keine Halbtransparenz.
-- Je Fläche wenige Töne: tiefer Schatten, Schatten, Mittelton, Licht; Glanzpunkte nur auf Metall, Edelstein, Augen.
-- Eine dunkle Konturfamilie (warmes Schwarzbraun) für den Umriss, Innenlinien nur dort, wo ein Körperteil vor einem
-  anderen liegt (Tiefensprung), nicht an jeder Kante.
-- Flächenfarbe beruhigt (Stoffkorn und Feinstruktur geglättet), große Muster bleiben.
+- Schattierung durchgehend (Mittel der getroffenen Unterabtastungen je Pixel), auf die Farbrampen der Heroes-2-Palette
+  gerechnet: So entstehen die feinen, gleichmäßigen Rampen der Originale. Licht für Heroes 2: kräftiges Hauptlicht,
+  wenig Umgebungsverdeckung, kein Material-Rauschen.
+- Kräftigere Farben nur auf farbigen Flächen; weiße und eiserne Flächen bleiben neutral (KB.PAL hat dunkle Töne nur
+  als satte Rampen oder als Grau).
+- Fast schwarzer Umriss, Innenlinien nur dort, wo ein Körperteil vor einem anderen liegt (Tiefensprung).
+- Bodenschatten als eigener Bildanteil (Alpha SHADOW_ALPHA, in der Engine Transform-Stufe 2).
 
-Varianten für die Stilstudie:
-  A  "Heroes-3-Darstellung verkleinert" (weiche Kanten, volle Tonwerte) als Vergleich
-  B  Heroes-2-Pixelstil mit dunklem Umriss und Innenlinien
-  C  Heroes-2-Pixelstil ohne Umriss, nur Innenlinien und Schattenkante
-
-Die Palette ist hier noch eine gemeinsame Arbeitspalette je Einheit. Die echte Heroes-2-Palette (KB.PAL) liegt nur in
-der eigenen HEROES2.AGG; tools/palette_tool.py rechnet die fertigen Bilder darauf, sobald sie lokal vorliegt.
-Alle Schwellen und Tonstufen sind Arbeitswerte, nicht am Original gemessen.
+Schattierungsarten (SHADING):
+  "glatt"   durchgehend, wie oben (seit 13.12.2026)
+  "stufen"  vier Tonstufen je Fläche (Studie vom 12.12.2026, bleibt für den Vorher/nachher-Vergleich)
+Varianten: A "Heroes-3-Darstellung verkleinert" (nur Vergleich), B mit dunklem Umriss (gewählt), C ohne Umriss.
 """
+from contextlib import contextmanager
 import math
 import os
 import sys
@@ -33,20 +33,60 @@ SS = 3
 _ORDER = [(1, 1), (0, 1), (1, 0), (1, 2), (2, 1), (0, 0), (0, 2), (2, 0), (2, 2)]
 LUMA = np.array([0.299, 0.587, 0.114])
 
-# Tonstufen (gerenderte Helligkeit relativ zur Flächenfarbe -> Stufe). Grenzen nach der gemessenen Verteilung des
-# Standbilds (12.12.2026: Quantile 5/25/50/75/95 % = 0.16/0.32/0.49/0.78/1.10), Stufen Arbeitswerte.
-BANDS = ((0.24, 0.50), (0.44, 0.72), (0.80, 0.95), (99.0, 1.12))
+# Darstellungsprofil, eingestellt am 13.12.2026 durch Vergleich mit den Heroes-2-Originalen der Stufe 1 (Bauer, Kobold,
+# Fee, Zentaur, Halbling, Skelett) und Bogenschütze, Zwerg, Ork (tools/vergleich_original.py, docs/kreaturen/GRUBENKOBOLD.md).
+# Ziel: Helligkeit 0,24–0,31, Kontrast 0,21–0,25, Umriss-Helligkeit 0,02–0,10, gleichfarbige Flächen im Mittel 1,3–1,6 px
+# mit 76–84 % Einzelpixeln, 72–110 Farben je Bild.
+SHADING = "glatt"
+TONE = (1.0, 0.0, 0.85)            # glatt: Helligkeit L -> a * L**g + b
+LIGHT = dict(wrap=0.1, ao=0.4, shadow=0.55, key=1.4)   # Renderer-Licht (npsdf.SHADE) für Heroes 2; {} = wie VCMI-Mod
+GRAIN_OFF = True                   # Material-Rauschen des Renderers aus (die Originale haben keins)
+INNER_DARK = 0.4                   # glatt: Innenlinien auf diesen Anteil abdunkeln
+# stufen: Tonstufen (gerenderte Helligkeit relativ zur Flächenfarbe -> Stufe)
+BANDS = ((0.22, 0.42), (0.42, 0.66), (0.78, 0.98), (99.0, 1.28))
 HIGHLIGHT_AT = 1.0                 # ab hier Glanzpunkt, aber nur auf glänzenden Materialien
-HIGHLIGHT_LEVEL = 1.5
-SATURATION = 1.15                  # Heroes 2: kräftigere Grundfarben als Heroes 3
+HIGHLIGHT_LEVEL = 1.7
+SATURATION = 1.8                   # Heroes 2: kräftige, warme Farbrampen (wirkt nur auf farbige Flächen)
+OUTLINE_BLACK = 0.9                # Umriss fast schwarz (Originale: Randpixel zu 80–100 % fast schwarz)
+NEUTRAL_CHROMA = 0.10              # Flächenfarben mit weniger Buntheit (max-min, 0–1) gelten als neutral
+SHADOW_ALPHA = 128                 # Kennzeichen für Bodenschatten im RGBA-Bild (Engine: Transform 2 = starkes Abdunkeln)
+
+
+def set_profile(**kw):
+    """Darstellungsprofil setzen (Werte siehe oben), z. B. nach der Messung an Originalen."""
+    g = globals()
+    for k, v in kw.items():
+        if k not in g:
+            raise KeyError(k)
+        g[k] = v
 SHINY = {S.STEEL, S.GOLD, S.GEM, S.SILVER}
 WARM_BLACK = np.array([0.10, 0.065, 0.04])
 DEPTH_STEP = 5.0                   # Tiefensprung in Modelleinheiten (= px bei Zoom 1), ab dem eine Innenlinie entsteht
 
 
+@contextmanager
+def h2_light():
+    """Renderer-Licht für Heroes 2 (LIGHT, GRAIN_OFF) nur für die Dauer eines Bildes setzen."""
+    shade0 = dict(S.SHADE)
+    mat0 = dict(S.MAT)
+    try:
+        S.SHADE.update(LIGHT)
+        if GRAIN_OFF:
+            for k, v in mat0.items():
+                S.MAT[k] = tuple(v[:4]) + (0.0,) + tuple(v[5:])
+        yield
+    finally:
+        S.SHADE.clear()
+        S.SHADE.update(shade0)
+        S.MAT.clear()
+        S.MAT.update(mat0)
+
+
 def render_buffers(prims, cam, bounds, glow=None):
-    """Rendert mit 3×3 Untermustern und wählt je Pixel einen einzigen Oberflächenpunkt (harte Kanten)."""
-    img, emis, pos, mat = S.render(prims, cam, bounds, ss=SS, glow=glow, extra=True)
+    """Rendert mit 3×3 Untermustern und wählt je Pixel einen einzigen Oberflächenpunkt (harte Kanten).
+    rgb_mittel: Mittel der Unterabtastungen, die die Figur treffen (für die glatte Schattierung)."""
+    with h2_light():
+        img, emis, pos, mat = S.render(prims, cam, bounds, ss=SS, glow=glow, extra=True)
     H, W = img.shape[0] // SS, img.shape[1] // SS
     cov = img[:H * SS, :W * SS, 3].reshape(H, SS, W, SS).mean(axis=(1, 3))
     rgb = np.zeros((H, W, 3))
@@ -63,10 +103,13 @@ def render_buffers(prims, cam, bounds, glow=None):
         e[take] = emis[dy::SS, dx::SS][:H, :W][take]
         found |= take
     opaque = found & (cov >= 0.5)
+    hits = img[:H * SS, :W * SS, 3].reshape(H, SS, W, SS) > 0.5
+    cols = img[:H * SS, :W * SS, :3].reshape(H, SS, W, SS, 3)
+    rgb_mean = (cols * hits[..., None]).sum(axis=(1, 3)) / np.maximum(hits.sum(axis=(1, 3)), 1)[..., None]
     # Tiefe entlang der Blickrichtung (größer = weiter hinten)
     Dm = cam.Y.T @ cam.f
     depth = p @ Dm
-    return dict(img=img, rgb=rgb, pos=p, mat=m, emis=e, opaque=opaque, depth=depth, cov=cov)
+    return dict(img=img, rgb=rgb, rgb_mittel=rgb_mean, pos=p, mat=m, emis=e, opaque=opaque, depth=depth, cov=cov)
 
 
 def _median3(values, valid):
@@ -84,6 +127,75 @@ def _median3(values, valid):
     st = np.where(vs, st, np.nan)
     med = np.nanmedian(st, axis=0)
     return np.where(np.isnan(med), values, med)
+
+
+def ground_shadow(prims, cam, bounds, opaque, ground_y, light, reach=60.0):
+    """Schlagschatten der Figur auf dem Boden (Ebene y = ground_y im Modell), als Maske in Spielgröße.
+    Für jedes Pixel: Sichtstrahl mit dem Boden schneiden, von dort Richtung Licht prüfen, ob die Figur im Weg ist."""
+    sx0, sx1, sy0, sy1 = bounds
+    W, H = int(round(sx1 - sx0)), int(round(sy1 - sy0))
+    xs = sx0 + np.arange(W) + 0.5
+    ys = sy1 - np.arange(H) - 0.5
+    gx, gy = np.meshgrid(xs, ys)
+    z_ = getattr(cam, "zoom", 1.0)
+    gx = gx / z_
+    gy = cam.pivot_y + (gy - cam.pivot_y) / z_
+    o_w = gx.reshape(-1, 1) * cam.r + gy.reshape(-1, 1) * cam.u - cam.f * 300.0
+    Yt = cam.Y.T
+    O = o_w @ Yt.T
+    Dm = Yt @ cam.f
+    t = (ground_y - O[:, 1]) / Dm[1]
+    G = O + Dm * t[:, None]
+    Lm = Yt @ S.norm(np.asarray(light, float))
+    cand = np.where(~opaque.reshape(-1))[0]
+    shade = np.zeros(len(G), bool)
+    if len(cand):
+        P = G[cand] + Lm * 0.6
+        tt = np.zeros(len(cand))
+        hit = np.zeros(len(cand), bool)
+        active = np.arange(len(cand))
+        for _ in range(64):
+            if len(active) == 0:
+                break
+            d = S.scene_sdf(prims, P[active] + Lm * tt[active, None])
+            done = d < 0.25
+            hit[active[done]] = True
+            tt[active] += np.maximum(d * 0.9, 0.2)
+            active = active[(~done) & (tt[active] < reach)]
+        shade[cand] = hit
+    return shade.reshape(H, W)
+
+
+_KB = None
+
+
+def kb_palette():
+    """Heroes-2-Palette aus data/original/kb_palette.json (nur lokal, aus der eigenen HEROES2.AGG); None, wenn sie fehlt."""
+    global _KB
+    if _KB is None:
+        import json
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "original", "kb_palette.json")
+        if not os.path.exists(path):
+            return None
+        _KB = np.array(json.load(open(path)), np.int32)
+    return _KB
+
+
+def quantize_kb(rgba):
+    """Deckende Pixel auf die nächste Farbe der Heroes-2-Palette (ohne Farbwechsel-Bereich 214–241).
+    Abstand gewichtet wie in tools/palette_tool.py. Schattenpixel (Alpha SHADOW_ALPHA) bleiben Schatten."""
+    pal = kb_palette()
+    if pal is None:
+        return rgba, False
+    usable = np.array([i for i in range(1, 256) if not 214 <= i <= 241])
+    cand = pal[usable]
+    out = rgba.copy()
+    op = rgba[..., 3] == 255
+    pix = rgba[..., :3][op].astype(np.int32)
+    w = np.array([2, 4, 3])
+    d = (((pix[:, None, :] - cand[None]) ** 2) * w).sum(axis=2)
+    out[..., :3][op] = cand[d.argmin(axis=1)].astype(np.uint8)
+    return out, True
 
 
 def _mode_filter(values, mat, valid, passes):
@@ -151,11 +263,12 @@ def derive_base_colors(prims, cam, bounds, glow=None, max_dist=0.12, k_max=6):
     return out
 
 
-def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=None):
+def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=None, shadow=None):
     """Ein Bild im Heroes-2-Stil. Rückgabe: RGBA uint8 (harte Alpha) und Puffer für Messungen.
     clean: Durchgänge des Mehrheitsfilters auf den Tonstufen (0 = aus).
     base_colors: feste Grundfarben je Material (derive_base_colors); None = Flächenfarbe des Modells.
-    Beide Optionen sind für die Anpassung nach der Messung an Originalen (Arbeitsplan C1) gedacht."""
+    Beide Optionen sind für die Anpassung nach der Messung an Originalen (Arbeitsplan C1) gedacht.
+    shadow: (Bodenhöhe im Modell, Lichtrichtung) für einen Schlagschatten auf dem Boden; None = ohne."""
     buf = render_buffers(prims, cam, bounds, glow)
     op = buf["opaque"]
     H, W = op.shape
@@ -163,6 +276,72 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=No
         a = S.downsample(buf["img"], SS)
         return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), buf
 
+    mat = buf["mat"]
+    lit = buf["rgb"]
+    fire = (mat == S.FIRE) | (buf["emis"] > 0.5)
+    if SHADING == "glatt":
+        out = _shade_smooth(buf)
+    else:
+        out = _shade_bands(prims, buf, base_colors, clean)
+    out[fire] = lit[fire]                     # Kerzenflamme bleibt Licht
+    out = np.clip(out, 0, 1)
+    warm = np.array([1.04, 0.97, 0.88])
+
+    # Innenlinien: Pixel, vor dem (in einem Nachbarpixel) ein Körperteil deutlich weiter vorn liegt
+    d = buf["depth"]
+    inner = np.zeros_like(op)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        nb_op = np.roll(np.roll(op, dy, 0), dx, 1)
+        nb_d = np.roll(np.roll(d, dy, 0), dx, 1)
+        inner |= op & nb_op & (d - nb_d > DEPTH_STEP)
+    inner &= ~fire
+    out[inner] = out[inner] * (INNER_DARK if SHADING == "glatt" else 0.5) * warm
+
+    # Umriss: Randpixel der Silhouette
+    edge = np.zeros_like(op)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        edge |= op & ~np.roll(np.roll(op, dy, 0), dx, 1)
+    edge &= ~fire
+    if variant == "B":
+        out[edge] = OUTLINE_BLACK * WARM_BLACK + (1 - OUTLINE_BLACK) * (out[edge] * 0.35)
+    elif variant == "C":
+        out[edge] = out[edge] * 0.66
+
+    rgba = np.zeros((H, W, 4), np.uint8)
+    rgba[..., :3] = (out * 255 + 0.5).astype(np.uint8)
+    rgba[..., 3] = np.where(op, 255, 0)
+    if shadow is not None and variant != "A":
+        sm = ground_shadow(prims, cam, bounds, op, shadow[0], shadow[1])
+        rgba[sm & ~op] = (0, 0, 0, SHADOW_ALPHA)
+        buf["shadow"] = sm & ~op
+    # Farbgruppe je Pixel für die Palette: Material, Umriss (-2) oder Flamme (-3)
+    group = np.where(op, mat, -1)
+    group = np.where(fire & op, -3, group)
+    if variant == "B":
+        group = np.where(edge, -2, group)
+    buf["group"] = group
+    return rgba, buf
+
+
+def _shade_smooth(buf):
+    """Durchgehende Schattierung (Originale, 13.12.2026): Mittel der Unterabtastungen, Tonkurve TONE, kräftigere Farben
+    nur auf farbigen Flächen. Die Rampen entstehen danach beim Rechnen auf KB.PAL."""
+    rgb = buf["rgb_mittel"]
+    L = rgb @ LUMA
+    a, b, g = TONE
+    L2 = np.clip(a * np.power(np.maximum(L, 1e-4), g) + b, 0.0, 1.0)
+    out = rgb * (L2 / np.maximum(L, 1e-4))[..., None]
+    mx, mn = out.max(axis=2), out.min(axis=2)
+    chroma = (mx - mn) / np.maximum(mx, 1e-3)              # relative Buntheit des beleuchteten Pixels
+    colored = np.clip((chroma - 0.12) / 0.10, 0, 1)[..., None]
+    grey = (out @ LUMA)[..., None]
+    return grey + (out - grey) * (1 + (SATURATION - 1) * colored)
+
+
+def _shade_bands(prims, buf, base_colors, clean):
+    """Vier Tonstufen je Fläche (Studie vom 12.12.2026)."""
+    op = buf["opaque"]
+    H, W = op.shape
     # Flächenfarbe (ohne Licht) am gewählten Oberflächenpunkt
     alb = np.zeros((H, W, 3))
     if op.any():
@@ -189,45 +368,14 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=No
         level = _mode_filter(level, mat, op & ~np.isin(mat, [S.FIRE]), clean)
 
     out = alb_s * level[..., None]
-    # Schatten etwas wärmer und satter, Lichter etwas heller (gemalte Wirkung)
+    # Schatten etwas wärmer und satter (gemalte Wirkung). Neutrale Flächen (weißes Hemd, Eisen) bleiben neutral:
+    # Wärme und Sättigung wirken nur, wo die Flächenfarbe selbst farbig ist.
     warm = np.array([1.04, 0.97, 0.88])
-    out = np.where((level < 0.7)[..., None], out * warm, out)
+    chroma = alb_s.max(axis=2) - alb_s.min(axis=2)
+    colored = np.clip((chroma - NEUTRAL_CHROMA) / 0.08, 0, 1)[..., None]
+    out = np.where((level < 0.7)[..., None], out * (1 + (warm - 1) * colored), out)
     grey = (out @ LUMA)[..., None]
-    out = grey + (out - grey) * SATURATION
-    fire = (mat == S.FIRE) | (buf["emis"] > 0.5)
-    out[fire] = lit[fire]                     # Kerzenflamme bleibt Licht
-    out = np.clip(out, 0, 1)
-
-    # Innenlinien: Pixel, vor dem (in einem Nachbarpixel) ein Körperteil deutlich weiter vorn liegt
-    d = buf["depth"]
-    inner = np.zeros_like(op)
-    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        nb_op = np.roll(np.roll(op, dy, 0), dx, 1)
-        nb_d = np.roll(np.roll(d, dy, 0), dx, 1)
-        inner |= op & nb_op & (d - nb_d > DEPTH_STEP)
-    inner &= ~fire
-    out[inner] = out[inner] * 0.5 * warm
-
-    # Umriss: Randpixel der Silhouette
-    edge = np.zeros_like(op)
-    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        edge |= op & ~np.roll(np.roll(op, dy, 0), dx, 1)
-    edge &= ~fire
-    if variant == "B":
-        out[edge] = 0.45 * WARM_BLACK + 0.55 * (out[edge] * 0.35)
-    elif variant == "C":
-        out[edge] = np.minimum(out[edge], alb_s[edge] * 0.66)
-
-    rgba = np.zeros((H, W, 4), np.uint8)
-    rgba[..., :3] = (out * 255 + 0.5).astype(np.uint8)
-    rgba[..., 3] = np.where(op, 255, 0)
-    # Farbgruppe je Pixel für die Palette: Material, Umriss (-2) oder Flamme (-3)
-    group = np.where(op, mat, -1)
-    group = np.where(fire & op, -3, group)
-    if variant == "B":
-        group = np.where(edge, -2, group)
-    buf["group"] = group
-    return rgba, buf
+    return grey + (out - grey) * (1 + (SATURATION - 1) * colored)
 
 
 # Farbbudget je Materialgruppe (zusammen höchstens etwa 64 Farben, wie eine Kreatur im Original grob belegt)
@@ -265,8 +413,8 @@ def group_palette(frames, groups):
 
 
 def cluster_stats(rgba):
-    """Mittlere Größe gleichfarbiger Flächen (4er-Nachbarschaft) und Anteil der Einzelpixel."""
-    op = rgba[..., 3] > 0
+    """Mittlere Größe gleichfarbiger Flächen (4er-Nachbarschaft) und Anteil der Einzelpixel (nur deckende Pixel)."""
+    op = rgba[..., 3] == 255
     key = (rgba[..., 0].astype(np.int64) << 16) | (rgba[..., 1].astype(np.int64) << 8) | rgba[..., 2]
     seen = np.zeros_like(op)
     sizes = []
@@ -311,8 +459,8 @@ def shared_palette(frames, colors=40):
     return out
 
 
-def bbox(rgba):
-    ys, xs = np.where(rgba[..., 3] > 0)
+def bbox(rgba, opaque_only=False):
+    ys, xs = np.where(rgba[..., 3] == 255) if opaque_only else np.where(rgba[..., 3] > 0)
     if len(ys) == 0:
         return None
     return xs.min(), ys.min(), xs.max(), ys.max()

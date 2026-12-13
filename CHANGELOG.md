@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.9 – 13.12.2026 (Branch claude/etappe1-volk)
+- Arbeitsplan C1: Heroes-2-Originale gemessen (Stufe 1 und Vergleichseinheiten: Größe, Farben, Umriss, Pixelstruktur,
+  Bodenschatten, Bildzahlen und Takt der Animationen); nur Zahlen in `docs/STIL_H2.md`, Bilder nur lokal
+- Grubenkobold an den Originalen eingestellt (Studie, Abnahme offen): 60 px statt 48 px, Kamera 15° statt 24°,
+  durchgehende Schattierung mit kräftigem Hauptlicht auf den Rampen der Heroes-2-Palette, Stoff- und Fellstruktur,
+  fast schwarzer Umriss, Bodenschatten; alle 34 Bilder, Sprite-Tabelle und Vorschau neu; Vorher/nachher-Bild mit
+  Messwerten
+- `tools/h2_sprite.py`: Schattierungsart „glatt“ (Standard) neben „stufen“ (Stand 12.12.), Licht für Heroes 2,
+  Bodenschatten (Alpha 128 = Transform-Stufe 2), Umrechnung auf KB.PAL, neutrale Farben bleiben neutral
+- `tools/vergleich_original.py`: defekte Standbilder der Originale werden übersprungen (Halbling)
+
 ## 0.0.8 – 13.12.2026 (Branch claude/etappe1-volk)
 - Vergleich mit Heroes-2-Originalen vorbereitet (Arbeitsplan C1): `tools/h2_original.py` liest Archiv, Palette, Sprites
   und Animationsdaten; `tools/vergleich_original.py` erzeugt Vergleichsblätter und Messwerte (nur lokal)
