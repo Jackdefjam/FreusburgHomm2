@@ -10,7 +10,8 @@ Vorgänger: `freusburg-VCMI` (Heroes-3-Mod, Motive und abgenommene Entwürfe) un
 - `docs/PORTIERUNGSPLAN.md` – Entscheidungen, Etappen, Stand
 - `docs/STUFEN.md` – Kreaturen auf 6 Stufen, Entscheidungen
 - `docs/WERTE.md` – Kreaturenwerte und Fähigkeiten (kalibriert mit `tools/werte_kalibrierung.py`)
-- `docs/STIL_H2.md` – Stilrichtung (Entwurf, bis Gregor die Stilstudie abnimmt)
+- `docs/STILLEITFADEN_H2.md` – Gregors Stilleitfaden (13.12.2026): Grundlage aller grafischen Entscheidungen
+- `docs/STIL_H2.md` – Umsetzung des Leitfadens Regel für Regel, Messwerte der Originale, Abweichungen
 - `docs/kreaturen/` – je Kreatur: Grundlage, Bildliste, Animationsabfolge, Abnahmestand (zuerst `GRUBENKOBOLD.md`)
 
 ## Rahmenbedingungen

@@ -38,6 +38,21 @@ LUMA = np.array([0.299, 0.587, 0.114])
 # Ziel: Helligkeit 0,24–0,31, Kontrast 0,21–0,25, Umriss-Helligkeit 0,02–0,10, gleichfarbige Flächen im Mittel 1,3–1,6 px
 # mit 76–84 % Einzelpixeln, 72–110 Farben je Bild.
 SHADING = "glatt"
+# Stilleitfaden (Gregor, 13.12.2026, docs/STIL_H2.md): höchstens fünf Helligkeitsstufen je Material, ohne Rasterung
+# (MAX_STEPS, über alle Bilder einer Einheit gleich, siehe tone_groups und limit_steps); Umriss Schwarz; Innenlinien als
+# dunklere Töne der Materialfarbe, nie Schwarz; harte einzelne Glanzpixel auf Metall (weiß, auf Gold hellgelb)
+MAX_STEPS = 5
+SPECULAR_L = 0.50                  # glatt: ab dieser Helligkeit (beleuchtet) auf Metall ein Glanzpixel, wenn örtlich am hellsten
+INTERIOR_MIN_V = 0.08              # Innenpixel nie dunkler als dieser Farbwert (kein Schwarz innerhalb der Silhouette)
+# rampen (verworfen 13.12.2026, wirkte flach und matschig): jede Grundfarbe bekommt eine feste Farbrampe und darauf
+# höchstens fünf Stufen
+RAMP_LEVELS = (0.42, 0.62, 0.85, 1.15)          # Grenzen der Lichtstärke (beleuchtet / Grundfarbe) zwischen den Stufen
+RAMP_SHADES = (0.42, 0.60, 0.80, 1.00, 1.25)    # Helligkeit der fünf Stufen relativ zur aufgehellten Grundfarbe
+RAMP_INNER = 0.28                               # Innenlinie (Sel-Outlining): noch dunklerer Ton derselben Rampe
+RAMP_BASE_GAMMA = 1.0                           # Grundfarbe aufhellen: L -> L**g (1 = nicht aufhellen)
+RAMP_SPECULAR = 1.55                            # ab dieser Lichtstärke auf Metall: einzelnes Glanzpixel
+RAMP_NEUTRAL = 0.15                             # Grundfarben mit weniger relativer Buntheit nehmen die Graurampe
+OUTLINE_RGB = (0, 0, 0)                         # Umriss: Schwarz (Originale: Index 36)
 TONE = (1.0, 0.0, 0.85)            # glatt: Helligkeit L -> a * L**g + b
 LIGHT = dict(wrap=0.1, ao=0.4, shadow=0.55, key=1.4)   # Renderer-Licht (npsdf.SHADE) für Heroes 2; {} = wie VCMI-Mod
 GRAIN_OFF = True                   # Material-Rauschen des Renderers aus (die Originale haben keins)
@@ -109,7 +124,8 @@ def render_buffers(prims, cam, bounds, glow=None):
     # Tiefe entlang der Blickrichtung (größer = weiter hinten)
     Dm = cam.Y.T @ cam.f
     depth = p @ Dm
-    return dict(img=img, rgb=rgb, rgb_mittel=rgb_mean, pos=p, mat=m, emis=e, opaque=opaque, depth=depth, cov=cov)
+    return dict(img=img, rgb=rgb, rgb_mittel=rgb_mean, pos=p, mat=m, emis=e, opaque=opaque, depth=depth, cov=cov,
+                pos_voll=pos, mat_voll=mat)
 
 
 def _median3(values, valid):
@@ -181,22 +197,91 @@ def kb_palette():
     return _KB
 
 
-def quantize_kb(rgba):
+def quantize_kb(rgba, group=None):
     """Deckende Pixel auf die nächste Farbe der Heroes-2-Palette (ohne Farbwechsel-Bereich 214–241).
-    Abstand gewichtet wie in tools/palette_tool.py. Schattenpixel (Alpha SHADOW_ALPHA) bleiben Schatten."""
+    Abstand gewichtet wie in tools/palette_tool.py. Schattenpixel (Alpha SHADOW_ALPHA) bleiben Schatten.
+    group (Farbgruppen aus h2_frame): Innenpixel (alles außer Umriss -2) bekommen kein Schwarz (Leitfaden: innerhalb
+    der Silhouette keine harten schwarzen Linien)."""
     pal = kb_palette()
     if pal is None:
         return rgba, False
     usable = np.array([i for i in range(1, 256) if not 214 <= i <= 241])
-    cand = pal[usable]
+    v = pal.max(axis=1) / 255.0
+    inner_ok = np.array([i for i in usable if v[i] >= INTERIOR_MIN_V])
     out = rgba.copy()
     op = rgba[..., 3] == 255
-    pix = rgba[..., :3][op].astype(np.int32)
     w = np.array([2, 4, 3])
-    d = (((pix[:, None, :] - cand[None]) ** 2) * w).sum(axis=2)
-    out[..., :3][op] = cand[d.argmin(axis=1)].astype(np.uint8)
+    sel_all = [(op, usable)] if group is None else [(op & (group == -2), usable), (op & (group != -2), inner_ok)]
+    for sel, idx in sel_all:
+        if not sel.any():
+            continue
+        cand = pal[idx]
+        pix = rgba[..., :3][sel].astype(np.int32)
+        d = (((pix[:, None, :] - cand[None]) ** 2) * w).sum(axis=2)
+        out[..., :3][sel] = cand[d.argmin(axis=1)].astype(np.uint8)
     return out, True
 
+
+def _family(i):
+    for name, rng in RAMPS.items():
+        if i in rng:
+            return name
+    return "sonst"
+
+
+def limit_steps(frames, tones, max_steps=None):
+    """Leitfaden: höchstens max_steps Töne je Material (tones: Gruppennummern aus tone_groups, -1 = frei), über alle
+    Bilder einer Einheit gleich, sonst flackern die Farben in der Animation. Die benutzten Farben einer Gruppe werden in
+    Lab in max_steps Gruppen geteilt (gewichtetes k-means), jede Gruppe wird ihre häufigste Farbe."""
+    max_steps = max_steps or MAX_STEPS
+    pal = kb_palette()
+    if pal is None or not max_steps:
+        return frames
+    key_of = {tuple(c): i for i, c in reversed(list(enumerate(pal.tolist())))}
+    labp = _lab(pal.astype(float) / 255)
+    counts = {}
+    for fr, tg in zip(frames, tones):
+        sel = (fr[..., 3] == 255) & (tg >= 0)
+        for (r, g, b), t in zip(fr[..., :3][sel].tolist(), tg[sel].tolist()):
+            i = key_of.get((r, g, b))
+            if i is not None:
+                counts.setdefault(t, {})
+                counts[t][i] = counts[t].get(i, 0) + 1
+    remap = {}
+    for t, cnt in counts.items():
+        idx = np.array(sorted(cnt, key=lambda i: labp[i][0]))
+        if len(idx) <= max_steps:
+            continue
+        w = np.array([cnt[i] for i in idx], float)
+        X = labp[idx]
+        # Startwerte: gleichmäßig nach Helligkeit verteilt
+        cum = np.cumsum(w) / w.sum()
+        cent = np.array([X[min(np.searchsorted(cum, q), len(idx) - 1)] for q in np.linspace(0.1, 0.9, max_steps)])
+        for _ in range(40):
+            lab_ = ((X[:, None, :] - cent[None]) ** 2).sum(axis=2).argmin(axis=1)
+            new = np.array([np.average(X[lab_ == c], axis=0, weights=w[lab_ == c]) if (lab_ == c).any() else cent[c]
+                            for c in range(max_steps)])
+            if np.allclose(new, cent):
+                break
+            cent = new
+        lab_ = ((X[:, None, :] - cent[None]) ** 2).sum(axis=2).argmin(axis=1)
+        for c in range(max_steps):
+            members = idx[lab_ == c]
+            if len(members):
+                rep_i = max(members, key=lambda i: cnt[i])
+                for i in members:
+                    remap[(t, int(i))] = int(rep_i)
+    out = []
+    for fr, tg in zip(frames, tones):
+        fr = fr.copy()
+        ys, xs = np.where((fr[..., 3] == 255) & (tg >= 0))
+        for y, x_ in zip(ys, xs):
+            i = key_of.get(tuple(int(c) for c in fr[y, x_, :3]))
+            j = remap.get((int(tg[y, x_]), i))
+            if j is not None and j != i:
+                fr[y, x_, :3] = pal[j]
+        out.append(fr)
+    return out
 
 def _mode_filter(values, mat, valid, passes):
     """Mehrheitsfilter (3×3) je Material: Tonstufen bilden zusammenhängende Büschel statt Einzelpixel."""
@@ -263,12 +348,13 @@ def derive_base_colors(prims, cam, bounds, glow=None, max_dist=0.12, k_max=6):
     return out
 
 
-def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=None, shadow=None):
+def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=None, shadow=None, base_prims=None):
     """Ein Bild im Heroes-2-Stil. Rückgabe: RGBA uint8 (harte Alpha) und Puffer für Messungen.
     clean: Durchgänge des Mehrheitsfilters auf den Tonstufen (0 = aus).
     base_colors: feste Grundfarben je Material (derive_base_colors); None = Flächenfarbe des Modells.
     Beide Optionen sind für die Anpassung nach der Messung an Originalen (Arbeitsplan C1) gedacht.
-    shadow: (Bodenhöhe im Modell, Lichtrichtung) für einen Schlagschatten auf dem Boden; None = ohne."""
+    shadow: (Bodenhöhe im Modell, Lichtrichtung) für einen Schlagschatten auf dem Boden; None = ohne.
+    base_prims: dasselbe Modell ohne Struktur (flache Grundfarben) für die Wahl der Farbrampe (rampen)."""
     buf = render_buffers(prims, cam, bounds, glow)
     op = buf["opaque"]
     H, W = op.shape
@@ -279,7 +365,11 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=No
     mat = buf["mat"]
     lit = buf["rgb"]
     fire = (mat == S.FIRE) | (buf["emis"] > 0.5)
-    if SHADING == "glatt":
+    mode = SHADING if (SHADING != "rampen" or kb_palette() is not None) else "glatt"
+    ramp = None
+    if mode == "rampen":
+        out, ramp = _shade_ramps(prims, buf, base_prims)
+    elif mode == "glatt":
         out = _shade_smooth(buf)
     else:
         out = _shade_bands(prims, buf, base_colors, clean)
@@ -295,14 +385,32 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=No
         nb_d = np.roll(np.roll(d, dy, 0), dx, 1)
         inner |= op & nb_op & (d - nb_d > DEPTH_STEP)
     inner &= ~fire
-    out[inner] = out[inner] * (INNER_DARK if SHADING == "glatt" else 0.5) * warm
+    if ramp is not None:
+        out[inner] = ramp["inner"][inner]     # Sel-Outlining: dunklerer Ton derselben Farbrampe, kein Schwarz
+    else:
+        out[inner] = out[inner] * (INNER_DARK if mode == "glatt" else 0.5) * warm
+
+    # Glanzlichter (Leitfaden): einzelne harte Pixel, weiß auf Eisen, hellgelb auf Gold, an örtlich hellsten Stellen
+    spec = np.zeros_like(op)
+    if mode == "glatt":
+        shiny = op & np.isin(mat, list(SHINY)) & ~inner
+        Ls = np.where(shiny, buf["rgb_mittel"] @ LUMA, -1.0)
+        pad = np.pad(Ls, 1, constant_values=-1.0)
+        neigh = np.max([pad[1 + dy:1 + dy + H, 1 + dx:1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                        if (dy, dx) != (0, 0)], axis=0)
+        spec = shiny & (Ls >= SPECULAR_L) & (Ls > neigh)
+        gold = spec & (mat == S.GOLD)
+        out[spec & ~gold] = (1.0, 1.0, 1.0)
+        out[gold] = (1.0, 0.97, 0.75)
 
     # Umriss: Randpixel der Silhouette
     edge = np.zeros_like(op)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         edge |= op & ~np.roll(np.roll(op, dy, 0), dx, 1)
     edge &= ~fire
-    if variant == "B":
+    if variant == "B" and (ramp is not None or (mode == "glatt" and kb_palette() is not None)):
+        out[edge] = np.array(OUTLINE_RGB) / 255.0
+    elif variant == "B":
         out[edge] = OUTLINE_BLACK * WARM_BLACK + (1 - OUTLINE_BLACK) * (out[edge] * 0.35)
     elif variant == "C":
         out[edge] = out[edge] * 0.66
@@ -317,10 +425,149 @@ def h2_frame(prims, cam, bounds, glow=None, variant="B", clean=0, base_colors=No
     # Farbgruppe je Pixel für die Palette: Material, Umriss (-2) oder Flamme (-3)
     group = np.where(op, mat, -1)
     group = np.where(fire & op, -3, group)
+    group = np.where(spec & ~edge, -5, group)
     if variant == "B":
         group = np.where(edge, -2, group)
     buf["group"] = group
+    buf["spec"] = spec & ~edge
+    buf["tone_group"] = tone_groups(op & (group >= 0), mat, buf["pos"], prims, base_prims)
     return rgba, buf
+
+
+FAMILY_ID = {}
+
+
+def tone_groups(interior, mat, pos, prims, base_prims):
+    """Leitfaden „3–5 Helligkeitsstufen pro Material“: Material im Sinne des Zeichners = Materialart des Modells und
+    Farbfamilie seiner Grundfarbe (weißes Hemd und braune Hose sind beide Stoff, aber zwei Materialien). Die Grundfarbe
+    stammt aus dem Modell ohne Struktur (base_prims). Ergebnis: Gruppennummer je Pixel, -1 = keine Stufengrenze."""
+    tone = np.full(interior.shape, -1)
+    if not interior.any():
+        return tone
+    m = mat[interior]
+    if kb_palette() is None:
+        tone[interior] = m * 16
+        return tone
+    if not FAMILY_ID:
+        FAMILY_ID.update({name: i for i, name in enumerate(RAMPS)})
+    _, base, _ = S.scene_sdf(base_prims if base_prims is not None else prims, pos[interior], want_col=True)
+    fam = np.array([FAMILY_ID[ramp_for(np.clip(c, 0, 1), int(mm))] for c, mm in zip(base, m)])
+    tone[interior] = m * 16 + fam
+    return tone
+
+
+# Farbrampen der Heroes-2-Palette (KB.PAL), je von hell nach dunkel; 214–241 (Farbwechsel) bleiben gesperrt
+RAMPS = {"grau": range(10, 36), "braun": range(37, 63), "blau": range(63, 85), "gruen": range(85, 108),
+         "gelb": range(108, 131), "violett": range(131, 152), "tuerkis": range(152, 175), "rot": range(175, 198),
+         "orange": range(198, 214)}
+# Gemeinsame Grundfarbrampen je Material (Leitfaden: Haut, Stahl, Gold, Holz, Leder teilen sich Rampen); bei mehreren
+# Kandidaten entscheidet der Farbton der Grundfarbe (z. B. rote Hosenträger aus Leder, weißes Hemd aus Stoff)
+MATERIAL_RAMPS = {S.FUR: ("braun",), S.HAIR: ("braun",), S.WOOD: ("braun",), S.BONE: ("braun", "grau"),
+                  S.LEATHER: ("braun", "rot"), S.CLOTH: ("grau", "braun", "rot", "blau", "gruen"),
+                  S.SKIN: ("orange", "rot", "braun"), S.STEEL: ("grau",), S.SILVER: ("grau",), S.GOLD: ("gelb",)}
+_RAMP_CACHE = {}
+
+
+def _lab(rgb):
+    """sRGB 0–1 -> CIE-Lab (D65)."""
+    c = np.where(rgb > 0.04045, ((rgb + 0.055) / 1.055) ** 2.4, rgb / 12.92)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ M.T / np.array([0.9505, 1.0, 1.089])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def _ramp_table():
+    if "tab" not in _RAMP_CACHE:
+        pal = kb_palette().astype(float) / 255
+        tab = {}
+        for name, rng in RAMPS.items():
+            idx = np.array(list(rng))
+            cols = pal[idx]
+            tab[name] = (idx, cols, cols @ LUMA, _lab(cols))
+        _RAMP_CACHE["tab"] = tab
+    return _RAMP_CACHE["tab"]
+
+
+def ramp_for(base, mat=None):
+    """Farbrampe für eine Grundfarbe (RGB 0–1) und ihr Material: die Kandidaten des Materials (MATERIAL_RAMPS), Grau für
+    fast unbunte Farben, sonst die Rampe, deren Ton bei gleicher Helligkeit am nächsten liegt (Lab-Abstand)."""
+    key = (int(mat) if mat is not None else None,) + tuple(np.round(base, 2))
+    hit = _RAMP_CACHE.get(key)
+    if hit is not None:
+        return hit
+    tab = _ramp_table()
+    cand = MATERIAL_RAMPS.get(mat, tuple(tab))
+    mx, mn = float(base.max()), float(base.min())
+    neutral = mx <= 1e-3 or (mx - mn) / mx < RAMP_NEUTRAL
+    if len(cand) == 1:
+        name = cand[0]
+    elif neutral and "grau" in cand:
+        name = "grau"
+    else:
+        L = float(base @ LUMA)
+        Lb = max(L, 1e-4) ** RAMP_BASE_GAMMA
+        lifted = np.clip(base * (Lb / max(L, 1e-4)), 0, 1)
+        lab = _lab(lifted)
+        best = None
+        for nm, (idx, cols, lum, labs) in tab.items():
+            if nm == "grau" or nm not in cand:
+                continue
+            j = int(np.argmin(np.abs(lum - Lb)))
+            d = float(np.sum((labs[j][1:] - lab[1:]) ** 2)) + 0.25 * float((labs[j][0] - lab[0]) ** 2)
+            if best is None or d < best[0]:
+                best = (d, nm)
+        name = best[1]
+    _RAMP_CACHE[key] = name
+    return name
+
+
+def _ramp_pick(name, target_L):
+    idx, cols, lum, _ = _ramp_table()[name]
+    j = np.abs(lum[None, :] - np.asarray(target_L)[:, None]).argmin(axis=1)
+    return cols[j]
+
+
+def _shade_ramps(prims, buf, base_prims):
+    """Stilleitfaden 13.12.2026: je Grundfarbe eine Farbrampe der Heroes-2-Palette, höchstens fünf Helligkeitsstufen,
+    keine Rasterung; Innenlinien dunkler in derselben Rampe; einzelne helle Glanzpixel auf Metall."""
+    op = buf["opaque"]
+    H, W = op.shape
+    out = np.zeros((H, W, 3))
+    inner = np.zeros((H, W, 3))
+    if not op.any():
+        return out, dict(inner=inner)
+    _, base, _ = S.scene_sdf(base_prims if base_prims is not None else prims, buf["pos"][op], want_col=True)
+    base = np.clip(base, 0, 1)
+    lit = buf["rgb_mittel"][op]
+    Lb = np.maximum(base @ LUMA, 1e-4)
+    f = (lit @ LUMA) / Lb                       # Lichtstärke samt Struktur, relativ zur Grundfarbe
+    level = np.searchsorted(np.array(RAMP_LEVELS), f)
+    Lb_up = Lb ** RAMP_BASE_GAMMA
+    names = np.array([ramp_for(c, m) for c, m in zip(base, buf["mat"][op])])
+    shade = np.array(RAMP_SHADES)[level]
+    res = np.zeros((len(base), 3))
+    inn = np.zeros((len(base), 3))
+    for nm in np.unique(names):
+        sel = names == nm
+        res[sel] = _ramp_pick(nm, Lb_up[sel] * shade[sel])
+        inn[sel] = _ramp_pick(nm, Lb_up[sel] * RAMP_INNER)
+    # Glanzlichter: einzelne weiße (Eisen) bzw. hellgelbe (Gold) Pixel an den hellsten Stellen
+    mat = buf["mat"][op]
+    shiny = np.isin(mat, list(SHINY))
+    Lfull = np.full((H, W), -1.0)
+    Lfull[op] = np.where(shiny, f, -1.0)
+    pad = np.pad(Lfull, 1, constant_values=-1.0)
+    neigh = np.max([pad[1 + dy:1 + dy + H, 1 + dx:1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                    if (dy, dx) != (0, 0)], axis=0)
+    spec = (Lfull >= RAMP_SPECULAR) & (Lfull > neigh)
+    pal = kb_palette().astype(float) / 255
+    out[op] = res
+    inner[op] = inn
+    gold = spec & np.isin(buf["mat"], [S.GOLD])
+    out[spec & ~gold] = pal[10]                 # Weiß
+    out[gold] = pal[108]                        # Hellgelb
+    return out, dict(inner=inner, spec=spec)
 
 
 def _shade_smooth(buf):

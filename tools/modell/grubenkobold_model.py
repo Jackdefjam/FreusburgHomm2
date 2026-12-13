@@ -108,6 +108,10 @@ VARIANTS = {
 VARIANTS["C2"] = dict(VARIANTS["C"], name="Hauerling quirlig", hip_y=14.0, leg=(8.0, 8.0), shoulder=7.0,
                       chest=(7.0, 7.6, 7.0), belly=(6.6, 6.2, 6.4), head=(7.9, 7.1, 7.3), head_off=(5.4, 8.4),
                       arm=(8.4, 8.2), limb_r=2.0, hand=2.6, lean=12.0, hunch=4.0)   # longer, gangly arms (25.10.2026)
+# C2H2 (FreusburgHomm2, 13.12.2026, Stilleitfaden Heroes 2: "Lesbarkeit vor Realismus", "comic-hafte Proportionen"):
+# C2 with slightly enlarged recognition marks - head and snout, tusks, hands, shoulders, pick head. Poses unchanged.
+VARIANTS["C2H2"] = dict(VARIANTS["C2"], name="Hauerling quirlig (Heroes 2)", head=(8.3, 7.5, 7.7), snout=(6.9, 4.5, 4.3),
+                        tusks=4.6, hand=3.1, shoulder=7.5, chest=(7.4, 7.8, 7.3), pick_scale=1.12)
 
 REST = dict(x=0.0, y=0.0, f_near=(4.5, 0.0), f_far=(-2.5, 0.0), haft_base=(1.0, 31.0, 9.0),
             haft_dir=(0.52, -0.86, 0.0), grip_a=0.10, grip_b=0.30, head_tilt=0.0, candle=1.0, upgrade=False, evo=None,
@@ -608,14 +612,14 @@ class Grubenkobold:
                 perp = -perp
         self.pick_tip = ht
         self.pick_head = ht - d * 0.8
-        hl = 10.0 * (1.45 if q["upgrade"] else 1.0) * (1.15 if q["evo"] == "B" else 1.0)
+        hl = 10.0 * (1.45 if q["upgrade"] else 1.0) * (1.15 if q["evo"] == "B" else 1.0) * v.get("pick_scale", 1.0)
         mid = ht - d * 0.8
         f1 = mid + perp * hl - d * 2.2
         f0 = mid + perp * hl * 0.5 + d * 0.4
         b0 = mid - perp * hl * 0.55 + d * 0.6
         b1 = mid - perp * hl * 0.9 - d * 1.0
         prims.append(capsule(mid - perp * 0.8, f0, 1.8, 1.25, pick_c, STEEL, k=0.4, disp=T.hammered if tx else None))
-        pw = 1.25 if q["upgrade"] else 1.0
+        pw = (1.25 if q["upgrade"] else 1.0) * v.get("pick_scale", 1.0)
         prims.append(capsule(f0, f1, 1.05 * pw, 0.2 * pw, pick_c, STEEL, k=0.3))
         prims.append(capsule(mid + perp * 0.8, b0, 1.7, 1.15, pick_c, STEEL, k=0.4, disp=T.hammered if tx else None))
         prims.append(capsule(b0, b1, 0.95 * pw, 0.3 * pw, pick_c, STEEL, k=0.3))

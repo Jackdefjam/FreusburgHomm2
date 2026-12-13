@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.10 – 13.12.2026 (Branch claude/etappe1-volk)
+- Gregors Stilleitfaden für Heroes 2 als Grundlage aller grafischen Entscheidungen (`docs/STILLEITFADEN_H2.md`);
+  `docs/STIL_H2.md` zeigt Regel für Regel die Umsetzung und wo die Originale abweichen
+- Grubenkobold nach dem Leitfaden (Studie, Abnahme offen): höchstens 5 Töne je Material, schwarzer
+  Umriss, innen keine schwarzen Linien, harte Glanzpixel auf Eisen und Gold, Bodenschatten unter den Füßen,
+  leicht vergrößerte Erkennungsmerkmale (Kopf, Schnauze, Hauer, Hände, Hackenkopf), Kamera 30° statt 38° gedreht,
+  weiß-hellblaue Schweife bei den Hieben; alle 34 Bilder, Sprite-Tabelle und Vorschau neu
+- `tools/h2_sprite.py`: Stufengrenze je Material (`tone_groups`, `limit_steps`), Glanzpixel, Umrechnung auf KB.PAL
+  ohne Schwarz im Inneren; Modellvariante C2H2 in `tools/modell/grubenkobold_model.py`; Schweife in
+  `tools/build_grubenkobold_h2.py`
+
 ## 0.0.9 – 13.12.2026 (Branch claude/etappe1-volk)
 - Arbeitsplan C1: Heroes-2-Originale gemessen (Stufe 1 und Vergleichseinheiten: Größe, Farben, Umriss, Pixelstruktur,
   Bodenschatten, Bildzahlen und Takt der Animationen); nur Zahlen in `docs/STIL_H2.md`, Bilder nur lokal

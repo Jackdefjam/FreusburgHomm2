@@ -16,11 +16,12 @@ Bildzahl und Aufbau nach Heroes 2:
 - Laufen wie in Heroes 2: Die Bilder selbst wandern über das Feld (44 px, Battle::Cell::widthPx); die Engine
   verschiebt Läufer nicht (battle_interface.cpp). Der Standfuß bleibt dadurch am Boden stehen.
 
-Eingestellt am 13.12.2026 durch Vergleich mit den Originalen (tools/vergleich_original.py): Höhe 60 px (Originale der
-Stufe 1: 59–68 px), Kamera 15° statt 24° (fast seitliche Ansicht wie die Originale), durchgehende Schattierung mit
-kräftigem Hauptlicht auf den Rampen der Heroes-2-Palette KB.PAL (aus der eigenen HEROES2.AGG, nur lokal; ohne sie
-fällt das Skript auf eine Arbeitspalette zurück), Stoff- und Fellstruktur an, Bodenschatten wie die Originale (Licht
-von vorn oben, im RGBA-Bild als Alpha 128 = Transform 2 der Engine). Der Vorschau-Takt bleibt nur zur Ansicht.
+Am 13.12.2026 an den Originalen eingestellt (tools/vergleich_original.py) und nach Gregors Stilleitfaden gestaltet
+(docs/STILLEITFADEN_H2.md, Umsetzung docs/STIL_H2.md): Höhe 61 px, Kamera 15° hoch und 30° gedreht, durchgehende
+Schattierung mit kräftigem Hauptlicht auf der Heroes-2-Palette KB.PAL (aus der eigenen HEROES2.AGG, nur lokal; ohne
+sie fällt das Skript auf eine Arbeitspalette zurück), höchstens 5 Töne je Material, schwarzer Umriss, Glanzpixel,
+Bodenschatten unter den Füßen (im RGBA-Bild Alpha 128 = Transform 2 der Engine), Modellvariante C2H2 mit leicht
+vergrößerten Erkennungsmerkmalen, Schweife in den Hieben. Der Vorschau-Takt bleibt nur zur Ansicht.
 """
 import json
 import math
@@ -46,8 +47,9 @@ ZOOM = 1.27                            # Höhe 60 px über dem Fuß
 ELEVATION = 15.0                       # Kamera-Höhenwinkel (VCMI-Mod: 24°)
 TEXTURED = True                        # Stoff- und Fellstruktur des VCMI-Modells
 GROUND_Y = 0.8                         # Bodenebene im Modell (knapp unter den Sohlen)
-SHADOW_LIGHT = (0.0, 0.80, 0.60)       # Licht für den Bodenschatten: von vorn oben, Schatten fällt nach hinten
-BOUNDS = (-80, 72, -24, 100)           # Bildschirm-px, y nach oben; Fußlinie bei y = -4 (Camera.pivot_y)
+SHADOW_LIGHT = (0.0, 0.92, 0.38)       # Licht für den Bodenschatten: steil von vorn oben, Schatten direkt unter den Füßen
+MODEL_VARIANT = "C2H2"                 # C2 mit leicht vergrößerten Erkennungsmerkmalen (Stilleitfaden: Lesbarkeit)
+BOUNDS = (-80, 76, -24, 112)           # Bildschirm-px, y nach oben; Fußlinie bei y = -4 (Camera.pivot_y)
 SOLE_SHIFT = None                      # px nach unten, damit die Sohlen des Standbilds in Zeile -1 stehen (wie die
                                        # Originale); wird am Standbild gemessen (calibrate_sole)
 WINCE_GAIN = 1.6                       # Treffer kräftiger als in der VCMI-Mod: bei 48 px sonst kaum vom Stehen zu unterscheiden
@@ -56,12 +58,14 @@ ANCHOR = (0 - BOUNDS[0], BOUNDS[3] - FOOT_Y)   # Pixel des Fußpunkts im Renderf
 HEX = 44                               # fheroes2 Battle::Cell::widthPx
 WALK_N = 8
 STEP_PX = HEX / WALK_N
-YAW = 38.0                             # Kamera der VCMI-Mod (Arbeitswert)
+YAW = 30.0                             # Seitenansicht mit leichter 3/4-Drehung (Stilleitfaden; VCMI-Mod: 38°)
 GRASS = (79, 107, 46, 255)             # nur Vorschau-Hintergrund
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-A.KOB[None] = G.Grubenkobold("C2", textured=TEXTURED)
+# Modell mit Struktur (gerendert) und ohne (Grundfarben je Material für die Stufengrenze des Leitfadens)
+MODELS = {"bild": G.Grubenkobold(MODEL_VARIANT, textured=TEXTURED), "grund": G.Grubenkobold(MODEL_VARIANT, textured=False)}
+A.KOB[None] = MODELS["bild"]
 # Laufschritt so, dass der Standfuß bei 44 px je Laufzyklus am Boden stehen bleibt
 A.STEP = STEP_PX / math.cos(math.radians(YAW)) / ZOOM
 
@@ -154,13 +158,19 @@ def stamp_eyes(rgba, buf, prims, cam):
             rgba[rr, cc, :3] = (np.clip(G.IRIS * 1.2, 0, 1) * 255).astype(np.uint8)
             if "group" in buf:
                 buf["group"][rr, cc] = -4          # eigene Farbgruppe, wird nicht weggerechnet
+            if "tone_group" in buf:
+                buf["tone_group"][rr, cc] = -1
     return rgba
 
 
 def render_frame(pose, rot, helm, variant, shadow=True):
+    A.KOB[None] = MODELS["grund"]
+    base_prims, _ = A.scene(pose, None, rot, helm)
+    A.KOB[None] = MODELS["bild"]
     prims, glow = A.scene(pose, None, rot, helm)
-    cam = S.Camera(elevation=ELEVATION, zoom=ZOOM)
-    rgba, buf = H.h2_frame(prims, cam, BOUNDS, glow, variant, shadow=(GROUND_Y, SHADOW_LIGHT) if shadow else None)
+    cam = camera()
+    rgba, buf = H.h2_frame(prims, cam, BOUNDS, glow, variant, shadow=(GROUND_Y, SHADOW_LIGHT) if shadow else None,
+                           base_prims=base_prims)
     if variant != "A":
         stamp_eyes(rgba, buf, prims, cam)
     if SOLE_SHIFT:
@@ -168,10 +178,100 @@ def render_frame(pose, rot, helm, variant, shadow=True):
         cut = slice(0, k) if k > 0 else slice(k, None)      # herausgeschobene Zeilen leeren
         rgba = np.roll(rgba, k, axis=0)
         rgba[cut] = 0
-        if "group" in buf:
-            buf["group"] = np.roll(buf["group"], k, axis=0)
-            buf["group"][cut] = -1
+        for key in ("group", "tone_group"):
+            if key in buf:
+                buf[key] = np.roll(buf[key], k, axis=0)
+                buf[key][cut] = -1
     return rgba, buf
+
+
+def camera():
+    return S.Camera(elevation=ELEVATION, yaw=YAW, zoom=ZOOM)
+
+
+# Smear-Frames (Stilleitfaden): schnelle Hiebe bekommen einen weiß-hellblauen Schweif hinter der führenden
+# Hackenspitze. Bild -> (Angriffsrichtung, Bilder der VCMI-Folge vom Ausgangspunkt bis jetzt, ...)
+# und Anteil des Weges seit dem Ausgangspunkt, den der Schweif zeigt
+SMEAR = {19: ("up", (4, 5, 6), 0.45), 22: ("front", (4, 5, 6), 0.45), 25: ("down", (4, 5, 6), 0.45),
+         20: ("up", (5, 6, 7), 0.6), 23: ("front", (5, 6, 7), 0.6), 26: ("down", (5, 6, 7), 0.6)}
+SMEAR_WHITE = (0.99, 0.99, 0.99)       # KB.PAL 10
+SMEAR_BLUE = (0.75, 0.79, 0.99)        # KB.PAL 63, hellblau
+
+
+def _pick_points(pose):
+    """3D-Punkte der Hacke für eine Pose, wie sie das Modell baut: Mitte des Hackenkopfs, vordere und hintere Spitze."""
+    A.scene(pose, None)
+    kob = A.KOB[None]
+    _, d, perp = kob.pick_frame
+    hl = 10.0 * 1.45 * kob.v.get("pick_scale", 1.0)          # Grundstufe trägt die beschlagene Hacke (upgrade)
+    mid = kob.pick_tip - d * 0.8
+    return mid, mid + perp * hl - d * 2.2, mid - perp * hl * 0.9 - d * 1.0
+
+
+def _arc(p0, p1, p2, n=400):
+    """Punkte auf dem Kreisbogen durch p0, p1, p2 (2D) von p0 nach p2; bei fast geraden Punkten eine Linie."""
+    (ax, ay), (bx, by), (cx, cy) = p0, p1, p2
+    dd = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(dd) < 1e-6:
+        return np.linspace(p0, p2, n)
+    ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / dd
+    uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / dd
+    r = math.hypot(ax - ux, ay - uy)
+    a0, a1, a2 = (math.atan2(y - uy, x - ux) for x, y in (p0, p1, p2))
+
+    def ccw(a, b):
+        return (b - a) % (2 * math.pi)
+    span = ccw(a0, a2)
+    if ccw(a0, a1) > span:                # p1 liegt auf dem anderen Bogen: im Uhrzeigersinn
+        span = span - 2 * math.pi
+    ang = a0 + np.linspace(0, span, n)
+    return np.column_stack([ux + r * np.cos(ang), uy + r * np.sin(ang)])
+
+
+def add_smear(rgba, group, tone, nr, attacks):
+    """Schweif als Sichel: die Fläche, die der äußere Teil der führenden Hackenspitze seit dem vorigen Bild überstrichen
+    hat, nur in freien Pixeln (nie über die Figur); jung weiß, älter hellblau. Farbgruppe -6 (bleibt bei der
+    Stufengrenze außen vor)."""
+    if nr not in SMEAR:
+        return rgba, group, tone
+    kind, seq_, frac = SMEAR[nr]
+    cam = camera()
+    proj = {"mitte": [], "vorn": [], "hinten": []}
+    for i in seq_:
+        for key, p in zip(("mitte", "vorn", "hinten"), _pick_points(attacks[kind][i])):
+            x, y = cam.project(p)
+            proj[key].append((x - BOUNDS[0], BOUNDS[3] - y + (SOLE_SHIFT or 0)))
+
+    def length(ps):
+        return sum(math.dist(ps[k], ps[k + 1]) for k in range(len(ps) - 1))
+    tip_key = max(("vorn", "hinten"), key=lambda k: length(proj[k]))     # die Spitze mit dem weitesten Weg führt
+    tip = _arc(*proj[tip_key])
+    mid = _arc(*proj["mitte"])
+    if nr in (20, 23, 26):                 # Treffer: nur der Weg seit dem vorigen Bild
+        tip, mid = tip[len(tip) // 2:], mid[len(mid) // 2:]
+    k0 = int(len(tip) * (1 - frac))
+    tip, mid = tip[k0:], mid[k0:]
+    Hh, Ww = rgba.shape[:2]
+    age = np.full((Hh, Ww), -1.0)
+    for k in range(len(tip)):
+        u = k / max(len(tip) - 1, 1)                       # 0 alt, 1 jetzt
+        a = mid[k] + (tip[k] - mid[k]) * 0.35              # nur der äußere Teil der Spitze schweift
+        for s_ in np.linspace(0, 1, 24):
+            x, y = a + (tip[k] - a) * s_
+            c, r = int(math.floor(x)), int(math.floor(y))
+            if 0 <= r < Hh and 0 <= c < Ww:
+                age[r, c] = max(age[r, c], u)
+    free = rgba[..., 3] < 255
+    paint = free & (age >= 0)
+    out = rgba.copy()
+    g = group.copy()
+    out[paint, :3] = (np.array(SMEAR_BLUE) * 255 + 0.5).astype(np.uint8)
+    out[paint & (age >= 0.45), :3] = (np.array(SMEAR_WHITE) * 255 + 0.5).astype(np.uint8)
+    out[paint, 3] = 255
+    g[paint] = -6
+    t = tone.copy()
+    t[paint] = -1
+    return out, g, t
 
 
 def font(size, bold=False):
@@ -187,35 +287,42 @@ def shift(rgba, dx):
 
 
 # --------------------------------------------------------------------------------------------------------------------
-def study():
+def study(new_frame=None):
     """Vorher/nachher (nur eigene Bilder): Stand vom 12.12. gegen die am 13.12. an den Originalen eingestellte Fassung,
-    mit den Messwerten. Die Originale selbst erscheinen hier nicht, nur ihre gemessenen Spannen als Zahlen."""
-    global ZOOM, ELEVATION, SOLE_SHIFT
+    mit den Messwerten. Die Originale selbst erscheinen hier nicht, nur ihre gemessenen Spannen als Zahlen.
+    new_frame: (Bild, linke obere Ecke zum Fußpunkt) des fertigen Standbilds aus dem Gesamtbau; sonst neu gerechnet."""
+    global ZOOM, ELEVATION, SOLE_SHIFT, YAW
     import vergleich_original as V
-    keep = (ZOOM, ELEVATION)
+    keep = (ZOOM, ELEVATION, YAW)
     prof = {k: getattr(H, k) for k in ("SHADING", "LIGHT", "GRAIN_OFF", "BANDS", "SATURATION", "OUTLINE_BLACK",
                                         "HIGHLIGHT_LEVEL")}
     # Fassung vom 12.12.2026: vier Tonstufen, flache Farben, Licht der VCMI-Mod, Zoom 1,03, Kamera 24°,
     # Arbeitspalette, ohne Schatten
-    ZOOM, ELEVATION, SOLE_SHIFT = 1.03, 24.0, 1
+    ZOOM, ELEVATION, SOLE_SHIFT, YAW = 1.03, 24.0, 1, 38.0
     H.set_profile(SHADING="stufen", LIGHT={}, GRAIN_OFF=False, BANDS=((0.24, 0.50), (0.44, 0.72), (0.80, 0.95), (99.0, 1.12)),
                   SATURATION=1.15, OUTLINE_BLACK=0.45, HIGHLIGHT_LEVEL=1.5)
-    A.KOB[None] = G.Grubenkobold("C2", textured=False)
+    keep_models = dict(MODELS)
+    MODELS["bild"] = MODELS["grund"] = G.Grubenkobold("C2", textured=False)
     old, buf = render_frame(A.P(), None, None, "B", shadow=False)
     (old,), _ = H.group_palette([old], [buf["group"]])
-    # Fassung vom 13.12.2026
-    ZOOM, ELEVATION = keep
+    # Fassung nach dem Stilleitfaden
+    ZOOM, ELEVATION, YAW = keep
     H.set_profile(**prof)
-    A.KOB[None] = G.Grubenkobold("C2", textured=TEXTURED)
-    calibrate_sole()
-    new, buf = render_frame(A.P(), None, None, "B")
-    new = finish_palette({1: new}, {1: buf["group"]})[0][1]
+    MODELS.update(keep_models)
+    SOLE_SHIFT = None
 
     def crop(im):
         b = H.bbox(im)
         return im[b[1]:b[3] + 1, b[0]:b[2] + 1], (b[0] - ANCHOR[0], b[1] - ANCHOR[1])
 
-    (o, otl), (n, ntl) = crop(old), crop(new)
+    if new_frame is None:
+        calibrate_sole()
+        new, buf = render_frame(A.P(), None, None, "B")
+        new = finish_palette({1: new}, {1: buf["group"]}, {1: buf["tone_group"]})[0][1]
+        n, ntl = crop(new)
+    else:
+        n, ntl = new_frame
+    o, otl = crop(old)
     mo = V.measure(o, otl)
     mn = V.measure(n, ntl, shadow_mask=(n[..., 3] == H.SHADOW_ALPHA))
     Z = 5
@@ -225,11 +332,11 @@ def study():
     Hh = 60 + ch + 40 + (Bt - T) + 40
     sheet = Image.new("RGB", (W, Hh), (236, 232, 222))
     d = ImageDraw.Draw(sheet)
-    d.text((30, 14), "Grubenkobold – vorher / nachher: an den Heroes-2-Originalen eingestellt (STUDIE, 13.12.2026)",
+    d.text((30, 14), "Grubenkobold – vorher / nach dem Stilleitfaden, geprüft an den Heroes-2-Originalen (STUDIE, 13.12.2026)",
            font=font(19, True), fill=(30, 24, 18))
     d.text((30 + 2 * (cw + 30), 50), "5-fach vergrößert, darunter Spielgröße; rote Linie = Fußpunkt", font=font(12),
            fill=(90, 80, 70))
-    for k, (title, im, tl) in enumerate((("vorher (12.12.)", o, otl), ("nachher (13.12.)", n, ntl))):
+    for k, (title, im, tl) in enumerate((("vorher (12.12.)", o, otl), ("nach Stilleitfaden (13.12.)", n, ntl))):
         cell = Image.new("RGBA", (R - L, Bt - T), GRASS)
         cell.alpha_composite(Image.fromarray(im), (tl[0] - L, tl[1] - T))
         x = 30 + k * (cw + 30)
@@ -237,7 +344,7 @@ def study():
         d.line([x, 50 + (0 - T) * Z, x + cw, 50 + (0 - T) * Z], fill=(170, 40, 30), width=1)
         d.text((x, 50 + ch + 8), title, font=font(14, True), fill=(30, 24, 18))
         sheet.paste(cell.convert("RGB"), (x, 50 + ch + 34))
-    rows = [("Messwert (Standbild)", "Originale Stufe 1", "vorher", "nachher"),
+    rows = [("Messwert (Standbild)", "Originale Stufe 1", "vorher", "Leitfaden"),
             ("Höhe über dem Fuß", "59–68 px", f"{mo['hoehe_ueber_fuss']} px", f"{mn['hoehe_ueber_fuss']} px"),
             ("Farben im Bild", "72–110", str(mo["farben"]), str(mn["farben"])),
             ("Helligkeit", "0,22–0,39", f"{mo['helligkeit']:.2f}", f"{mn['helligkeit']:.2f}"),
@@ -272,11 +379,14 @@ def calibrate_sole():
     return SOLE_SHIFT
 
 
-def finish_palette(frames_by_nr, groups_by_nr):
+def finish_palette(frames_by_nr, groups_by_nr, tones_by_nr=None):
     """Heroes-2-Palette, wenn lokal vorhanden; sonst Arbeitspalette je Material."""
     nrs = sorted(frames_by_nr)
     if H.kb_palette() is not None:
-        out = {n: H.quantize_kb(frames_by_nr[n])[0] for n in nrs}
+        q = [H.quantize_kb(frames_by_nr[n], groups_by_nr[n])[0] for n in nrs]
+        if tones_by_nr is not None:
+            q = H.limit_steps(q, [tones_by_nr[n] for n in nrs])     # Leitfaden: höchstens 5 Stufen je Material
+        out = dict(zip(nrs, q))
         name = "KB.PAL"
     else:
         q, _ = H.group_palette([frames_by_nr[n] for n in nrs], [groups_by_nr[n] for n in nrs])
@@ -290,17 +400,21 @@ def build_all(log=print):
     frames = frame_list()
     rendered = {}
     groups = {}
+    tones = {}
     log(f"Sohlen-Ausrichtung: {calibrate_sole()} px")
+    attacks = {k: A.attack(k) for k in ("front", "up", "down")}
     t0 = time.time()
     for nr, grp, txt, pose, rot, helm, dx in frames:
         rgba, buf = render_frame(pose, rot, helm, "B")
+        rgba, buf["group"], buf["tone_group"] = add_smear(rgba, buf["group"], buf["tone_group"], nr, attacks)
         rendered[nr] = rgba
         groups[nr] = buf["group"]
+        tones[nr] = buf["tone_group"]
         a = rgba[..., 3] > 0
         cut = " – ABGESCHNITTEN (BOUNDS zu klein)" if a[0].any() or a[-1].any() or a[:, 0].any() or a[:, -1].any() else ""
         log(f"Bild {nr:2d} {grp:12s} {txt:28s} {time.time() - t0:6.0f} s{cut}")
     nrs = sorted(rendered)
-    rendered, palette_name, ncol = finish_palette(rendered, groups)
+    rendered, palette_name, ncol = finish_palette(rendered, groups, tones)
 
     # Einzelbilder (zugeschnitten) und Versatz zum Fußpunkt
     fdir = os.path.join(OUT, "bilder")
@@ -371,8 +485,8 @@ def make_sheet(frames, rendered):
            "rote Linie = Boden, roter Strich = Fußpunkt (Feldmitte)", font=font(14), fill=(60, 52, 44))
     d.text((24, 70), "Laufbilder hier auf der Stelle; im Spiel wandern sie um den angegebenen Versatz über das Feld "
            "(44 px je Laufzyklus, siehe Vorschau).", font=font(14), fill=(60, 52, 44))
-    d.text((24, 92), "Eingestellt am 13.12.2026 im Vergleich mit Bauer, Kobold, Halbling, Zwerg u. a.: Größe, Kamera 15°, "
-           "Heroes-2-Palette, Pixelstruktur, Umriss, Bodenschatten (dunkle Fläche).", font=font(14), fill=(140, 50, 30))
+    d.text((24, 92), "Gestaltet nach dem Stilleitfaden (13.12.2026, docs/STIL_H2.md): höchstens 5 Stufen je Material, "
+           "schwarzer Umriss, Glanzpixel, Schweife bei den Hieben, Bodenschatten (dunkle Fläche).", font=font(14), fill=(140, 50, 30))
     y = 128
     for name, fs in rows:
         d.text((24, y + 22 + chh * Z // 2 - 10), name, font=font(17, True), fill=(30, 24, 18))
@@ -479,9 +593,13 @@ if __name__ == "__main__":
         print("Tabelle:", make_sheet(fr, rd))
         print("Vorschau:", make_preview(fr, rd))
         sys.exit(0)
-    print("Studie:", study(), flush=True)
-    if "--studie" not in sys.argv:
+    if "--studie" in sys.argv:
+        print("Studie:", study(), flush=True)
+    else:
         sheet, gif, doc = build_all(lambda s: print(s, flush=True))
         print("Tabelle:", sheet)
         print("Vorschau:", gif)
         print("Standbild:", doc["breite_standbild_px"], "x", doc["hoehe_standbild_px"], "px,", doc["farben"], "Farben")
+        b1 = [b for b in doc["bilder"] if b["nr"] == 1][0]
+        f1 = np.array(Image.open(os.path.join(OUT, b1["datei"])).convert("RGBA"))
+        print("Studie:", study((f1, (b1["x"], b1["y"]))), flush=True)
