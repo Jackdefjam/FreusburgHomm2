@@ -25,7 +25,7 @@ jobs:
         run: tests/run_tests.sh build
       - name: Leser für Originaldaten gleich dem Dekoder der Engine (synthetische Dateien)
         run: |
-          pip install numpy pillow
+          sudo apt-get install -y python3-numpy python3-pil
           python3 tests/check_h2_original.py build
       - name: Alle Volks-Fallunterscheidungen kennen Freusburg
         run: python3 tools/audit_races.py
